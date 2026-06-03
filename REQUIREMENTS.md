@@ -145,20 +145,3 @@ Listing (Exchange)
  ├── type (sale / trade / wanted)
  └── price (optional), notes
 ```
-
----
-
-## Project Structure
-
-```
-coin-collector/
- ├── client/        # React + Vite frontend
- └── server/        # Node.js + Express backend
-```
-
-## Project Phases (suggested order)
-
-1. **Phase 1 - Core** - Auth, collection CRUD, coin CRUD, image upload, gallery view with flip animation
-2. **Phase 2 - Discovery** - Filtering, search, per-collection statistics, CSV import/export
-3. **Phase 3 - Social** - Public collections, world map view, exchange/marketplace listings
-4. **Phase 4 - Polish** - Mobile responsiveness, condition grading UI, global statistics, performance tuning
