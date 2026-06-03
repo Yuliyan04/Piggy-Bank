@@ -1,12 +1,12 @@
-# Coin Collector — Folder Structure
+# Coin Collector - Folder Structure
 
 ## Overview
 
-A single project root. PHP handles the backend API, plain HTML/CSS/JS handles the frontend. The browser never reloads — vanilla JS fetches data from the PHP API and updates the DOM.
+A single project root. PHP handles the backend API, plain HTML/CSS/JS handles the frontend. The browser never reloads - vanilla JS fetches data from the PHP API and updates the DOM.
 
 ```
 coin-collector/
-├── index.html          # SPA shell — loaded once, JS takes over routing
+├── index.html          # SPA shell - loaded once, JS takes over routing
 ├── css/                # All stylesheets
 ├── js/                 # All client-side JavaScript
 ├── api/                # PHP REST API endpoints
@@ -26,7 +26,7 @@ coin-collector/
 ```
 coin-collector/
 │
-├── index.html                         # Entry point — SPA shell with empty <main> and nav
+├── index.html                         # Entry point - SPA shell with empty <main> and nav
 │
 ├── css/
 │   ├── main.css                       # CSS variables, reset, typography, layout grid
@@ -40,8 +40,8 @@ coin-collector/
 │   └── marketplace.css
 │
 ├── js/
-│   ├── app.js                         # Router — maps URL paths to page render functions
-│   ├── api.js                         # fetch() wrapper — adds Auth header, handles errors
+│   ├── app.js                         # Router - maps URL paths to page render functions
+│   ├── api.js                         # fetch() wrapper - adds Auth header, handles errors
 │   ├── auth.js                        # login(), register(), logout(), getToken()
 │   │
 │   ├── pages/
@@ -49,7 +49,7 @@ coin-collector/
 │   │   ├── login.js
 │   │   ├── register.js
 │   │   ├── dashboard.js               # User's collection grid
-│   │   ├── collection.js              # Single collection — coin gallery + filters
+│   │   ├── collection.js              # Single collection - coin gallery + filters
 │   │   ├── coin-detail.js             # Single coin full view
 │   │   ├── map.js                     # World map SVG + heatmap logic
 │   │   └── marketplace.js             # Listings browse + create
@@ -70,8 +70,8 @@ coin-collector/
 │   ├── .htaccess                      # Route all /api/* requests through PHP
 │   │
 │   ├── auth/
-│   │   ├── register.php               # POST — create user, return JWT
-│   │   └── login.php                  # POST — verify password, return JWT
+│   │   ├── register.php               # POST - create user, return JWT
+│   │   └── login.php                  # POST - verify password, return JWT
 │   │
 │   ├── collections/
 │   │   ├── index.php                  # GET (list mine), POST (create)
@@ -86,14 +86,14 @@ coin-collector/
 │   │   └── single.php                 # DELETE by ?id=
 │   │
 │   ├── export/
-│   │   └── csv.php                    # GET — streams CSV file for a collection
+│   │   └── csv.php                    # GET - streams CSV file for a collection
 │   │
 │   ├── import/
-│   │   └── csv.php                    # POST — bulk insert coins from parsed CSV rows
+│   │   └── csv.php                    # POST - bulk insert coins from parsed CSV rows
 │   │
 │   └── stats/
-│       ├── collection.php             # GET — stats for one collection
-│       └── global.php                 # GET — site-wide public stats
+│       ├── collection.php             # GET - stats for one collection
+│       └── global.php                 # GET - site-wide public stats
 │
 ├── config/
 │   ├── database.php                   # Returns PDO instance (MySQL connection)
@@ -113,7 +113,7 @@ coin-collector/
 │   ├── Response.php                   # json_success(), json_error() helpers
 │   └── Upload.php                     # Validate + move uploaded image to /uploads
 │
-├── uploads/                           # Stored coin images — served as static files
+├── uploads/                           # Stored coin images - served as static files
 │   └── .gitkeep
 │
 ├── db/

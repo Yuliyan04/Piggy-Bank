@@ -79,20 +79,20 @@ Reference site for inspiration: [ucoin.net](https://ucoin.net/)
 > No external libraries or frameworks. Everything is built with the languages directly.
 
 ### Frontend
-**HTML, CSS, JavaScript** (plain/vanilla — no frameworks)
+**HTML, CSS, JavaScript** (plain/vanilla - no frameworks)
 - Single-page app behavior via vanilla JS routing (History API)
 - CSS-only coin flip animation using `transform: rotateY()` and `perspective`
 - DOM manipulation for rendering coin cards, modals, and forms
 
 ### Backend
-**PHP** (raw — no framework)
+**PHP** (raw - no framework)
 - REST API returning JSON responses
 - PDO for all database interactions (prepared statements only)
 - Built-in `$_FILES` handling for image uploads
 
 ### Database
 **MySQL**
-- Relational database — fits Users → Collections → Coins perfectly
+- Relational database - fits Users → Collections → Coins perfectly
 - Schema managed via a `schema.sql` file with `CREATE TABLE` statements
 
 ### Authentication
