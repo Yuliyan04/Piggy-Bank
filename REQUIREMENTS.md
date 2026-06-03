@@ -76,47 +76,45 @@ Reference site for inspiration: [ucoin.net](https://ucoin.net/)
 
 ## Tech Stack
 
+> No external libraries or frameworks. Everything is built with the languages directly.
+
 ### Frontend
-**React + Vite**
-- Component-based UI - coin cards, gallery, flip animation are natural fits
-- Vite provides fast dev server and optimized production builds
-- React Router for client-side navigation
+**HTML, CSS, JavaScript** (plain/vanilla — no frameworks)
+- Single-page app behavior via vanilla JS routing (History API)
+- CSS-only coin flip animation using `transform: rotateY()` and `perspective`
+- DOM manipulation for rendering coin cards, modals, and forms
 
 ### Backend
-**Node.js + Express**
-- REST API serving the React frontend
-- Handles auth, collection/coin CRUD, CSV generation, and Cloudinary uploads
-- Kept as a separate project (`/server`) from the frontend (`/client`)
+**PHP** (raw — no framework)
+- REST API returning JSON responses
+- PDO for all database interactions (prepared statements only)
+- Built-in `$_FILES` handling for image uploads
 
 ### Database
-**PostgreSQL** with **Prisma ORM**
-- Relational database - fits the Users → Collections → Coins data model perfectly
-- Prisma provides type-safe queries and straightforward schema migrations
-
-### Styling
-**Tailwind CSS**
-- Utility-first CSS for fast UI development
-- The coin card flip animation is cleanly achievable with Tailwind utilities + a small custom CSS block
+**MySQL**
+- Relational database — fits Users → Collections → Coins perfectly
+- Schema managed via a `schema.sql` file with `CREATE TABLE` statements
 
 ### Authentication
-**JWT** (`jsonwebtoken` + `bcrypt`)
-- Access tokens issued on login, stored in `localStorage` or an `httpOnly` cookie
-- `bcrypt` for secure password hashing on the backend
+**JWT** (implemented manually in PHP)
+- Header + payload encoded with Base64URL, signed with HMAC-SHA256 via PHP's built-in `hash_hmac()`
+- Token stored in `localStorage` on the client, sent as `Authorization: Bearer <token>` header
+- Passwords hashed with PHP's built-in `password_hash()` / `password_verify()`
 
 ### Image Storage
-**Cloudinary** (free tier)
-- Upload obverse and reverse coin images; store the returned URL in the database
-- Built-in transformations: auto-thumbnails, format optimization, lazy loading
+**Local filesystem**
+- Images uploaded via PHP `$_FILES` and stored in `/uploads`
+- File path stored in the database
 
 ### CSV Handling
-**Papa Parse** (client-side)
-- Parse uploaded CSV files in the browser before sending to the API
-- Generate downloadable CSV exports on the client
+**Native JS + PHP built-ins**
+- Export: PHP's `fputcsv()` streams a downloadable `.csv` file
+- Import: JS `FileReader` API reads the file, manual string splitting parses rows/columns, sent to a PHP endpoint
 
 ### World Map
-**react-simple-maps**
-- Lightweight SVG world map component for React
-- Easy to bind coin data to country codes for the heat-map view
+**Inline SVG + Vanilla JS**
+- SVG world map with country `<path>` elements (ISO 3166-1 alpha-2 codes as IDs)
+- Vanilla JS colors countries based on coin count and attaches click/hover events
 
 ---
 
