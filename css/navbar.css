@@ -1,1 +1,130 @@
-/* Navbar styles - implemented in PR 3 */
+#navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15, 15, 15, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--color-border);
+    height: var(--navbar-height);
+}
+
+.navbar-inner {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: 1rem;
+}
+
+.navbar-brand {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    flex-shrink: 0;
+}
+.navbar-brand:hover { text-decoration: none; opacity: 0.85; }
+
+.navbar-links {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: auto;
+}
+
+.nav-link {
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: color var(--transition), background var(--transition);
+}
+.nav-link:hover { color: var(--color-text); background: var(--color-surface-2); text-decoration: none; }
+.nav-link.active { color: var(--color-primary); background: rgba(201,168,76,0.1); }
+
+.nav-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--color-border);
+    margin: 0 0.5rem;
+}
+
+.nav-username {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    padding: 0 0.25rem;
+}
+
+.navbar-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--color-text);
+    font-size: 1.4rem;
+    cursor: pointer;
+    margin-left: auto;
+    padding: 0.25rem 0.5rem;
+}
+
+/* Hero section (home page) */
+.hero {
+    min-height: calc(100vh - var(--navbar-height));
+    display: flex;
+    align-items: center;
+}
+
+.hero-inner {
+    text-align: center;
+    padding: 4rem var(--content-pad);
+}
+
+.hero-coin {
+    font-size: 5rem;
+    color: var(--color-primary);
+    margin-bottom: 1.5rem;
+    display: block;
+}
+
+.hero-title {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 1.25rem;
+}
+
+.hero-subtitle {
+    font-size: 1.1rem;
+    color: var(--color-text-muted);
+    max-width: 500px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.7;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+    .navbar-toggle { display: block; }
+
+    .navbar-links {
+        display: none;
+        position: absolute;
+        top: var(--navbar-height);
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        background: var(--color-surface);
+        border-bottom: 1px solid var(--color-border);
+        padding: 1rem var(--content-pad);
+        gap: 0.5rem;
+    }
+
+    .navbar-links.open { display: flex; }
+    .nav-divider { display: none; }
+}
