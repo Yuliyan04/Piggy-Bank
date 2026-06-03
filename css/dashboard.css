@@ -74,6 +74,98 @@
 }
 
 /* ============================================================
+   Stats page
+   ============================================================ */
+.stats-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+}
+
+.stat-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1rem;
+    text-align: center;
+    transition: border-color var(--transition);
+}
+.stat-card:hover { border-color: var(--color-primary); }
+
+.stat-card-icon {
+    font-size: 1.4rem;
+    margin-bottom: 0.4rem;
+    opacity: 0.6;
+}
+
+.stat-card-value {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--color-primary);
+    line-height: 1.1;
+    margin-bottom: 0.3rem;
+}
+
+.stat-card-label {
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Charts grid */
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+    gap: 1.5rem;
+}
+
+.chart-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    overflow: hidden;
+}
+
+.chart-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: var(--color-text);
+}
+
+.chart-subtitle {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--color-text-muted);
+}
+
+.chart-canvas {
+    width: 100%;
+    display: block;
+    border-radius: var(--radius);
+}
+
+/* Page header action group */
+.page-header-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+    .stats-summary { grid-template-columns: repeat(2, 1fr); }
+    .charts-grid   { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 400px) {
+    .stats-summary { grid-template-columns: 1fr 1fr; }
+    .stat-card-value { font-size: 1.3rem; }
+}
+
+/* ============================================================
    Toast notifications
    ============================================================ */
 #toast-container {

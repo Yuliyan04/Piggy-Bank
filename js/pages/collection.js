@@ -61,7 +61,10 @@ function renderCollectionPage() {
                         &bull; ${formatters.currency(c.total_value)} total value
                     </p>
                 </div>
-                <button class="btn btn-primary" id="add-coin-btn">+ Add Coin</button>
+                <div class="page-header-actions">
+                    <a href="/stats?id=${c.id}" data-link class="btn btn-secondary">Stats</a>
+                    <button class="btn btn-primary" id="add-coin-btn">+ Add Coin</button>
+                </div>
             </div>
 
             ${renderFilterBar()}
