@@ -1,4 +1,4 @@
-# Coin Collector — Project Requirements & Tech Stack
+# Coin Collector - Project Requirements & Tech Stack
 
 ## Project Overview
 
@@ -76,15 +76,21 @@ Reference site for inspiration: [ucoin.net](https://ucoin.net/)
 
 ## Tech Stack
 
-### Framework
-**Next.js 14 (App Router)**
-- Full-stack: handles both frontend UI and backend API routes in one project
-- Built-in routing, server components, and image optimization
-- Easy deployment via Vercel (free tier)
+### Frontend
+**React + Vite**
+- Component-based UI - coin cards, gallery, flip animation are natural fits
+- Vite provides fast dev server and optimized production builds
+- React Router for client-side navigation
+
+### Backend
+**Node.js + Express**
+- REST API serving the React frontend
+- Handles auth, collection/coin CRUD, CSV generation, and Cloudinary uploads
+- Kept as a separate project (`/server`) from the frontend (`/client`)
 
 ### Database
 **PostgreSQL** with **Prisma ORM**
-- Relational database — fits the Users → Collections → Coins data model perfectly
+- Relational database - fits the Users → Collections → Coins data model perfectly
 - Prisma provides type-safe queries and straightforward schema migrations
 
 ### Styling
@@ -93,9 +99,9 @@ Reference site for inspiration: [ucoin.net](https://ucoin.net/)
 - The coin card flip animation is cleanly achievable with Tailwind utilities + a small custom CSS block
 
 ### Authentication
-**NextAuth.js**
-- Handles sessions, JWT, and optionally OAuth (Google, GitHub, etc.)
-- Minimal boilerplate for a secure auth flow
+**JWT** (`jsonwebtoken` + `bcrypt`)
+- Access tokens issued on login, stored in `localStorage` or an `httpOnly` cookie
+- `bcrypt` for secure password hashing on the backend
 
 ### Image Storage
 **Cloudinary** (free tier)
@@ -142,9 +148,17 @@ Listing (Exchange)
 
 ---
 
+## Project Structure
+
+```
+coin-collector/
+ ├── client/        # React + Vite frontend
+ └── server/        # Node.js + Express backend
+```
+
 ## Project Phases (suggested order)
 
-1. **Phase 1 — Core** — Auth, collection CRUD, coin CRUD, image upload, gallery view with flip animation
-2. **Phase 2 — Discovery** — Filtering, search, per-collection statistics, CSV import/export
-3. **Phase 3 — Social** — Public collections, world map view, exchange/marketplace listings
-4. **Phase 4 — Polish** — Mobile responsiveness, condition grading UI, global statistics, performance tuning
+1. **Phase 1 - Core** - Auth, collection CRUD, coin CRUD, image upload, gallery view with flip animation
+2. **Phase 2 - Discovery** - Filtering, search, per-collection statistics, CSV import/export
+3. **Phase 3 - Social** - Public collections, world map view, exchange/marketplace listings
+4. **Phase 4 - Polish** - Mobile responsiveness, condition grading UI, global statistics, performance tuning
