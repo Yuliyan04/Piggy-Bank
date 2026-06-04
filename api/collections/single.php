@@ -18,7 +18,7 @@ if ($method === 'GET') {
 } elseif ($method === 'PUT') {
     $body        = json_decode(file_get_contents('php://input'), true) ?? [];
     $name        = trim($body['name']        ?? $collection['name']);
-    $description = trim($body['description'] ?? $collection['description']);
+    $description = trim($body['description'] ?? $collection['description'] ?? '');
     $visibility  = $body['visibility']       ?? $collection['visibility'];
 
     if (!$name) Response::error('Collection name is required.');

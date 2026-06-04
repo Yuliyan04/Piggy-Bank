@@ -69,6 +69,13 @@ function renderCollectionPage() {
                 </div>
             </div>
 
+            ${c.visibility === 'shared' && c.share_token ? `
+            <div class="share-bar">
+                <span>Shareable link:</span>
+                <span class="share-bar-url" id="share-url">${window.location.origin}/public?token=${c.share_token}</span>
+                <button class="btn btn-ghost btn-sm" id="copy-link-btn">Copy</button>
+            </div>` : ''}
+
             ${renderFilterBar()}
 
             <div id="active-filters" class="active-filters"></div>
@@ -79,6 +86,10 @@ function renderCollectionPage() {
     document.getElementById('add-coin-btn').addEventListener('click',  () => openCoinModal(c.id));
     document.getElementById('export-csv-btn').addEventListener('click', () => exportCSV(c.id, c.name));
     document.getElementById('import-csv-btn').addEventListener('click', () => openImportModal(c.id));
+    document.getElementById('copy-link-btn')?.addEventListener('click', () => {
+        const url = document.getElementById('share-url')?.textContent;
+        if (url) navigator.clipboard.writeText(url).then(() => toast.success('Link copied!'));
+    });
 
     bindFilterEvents();
     filterAndRender();
