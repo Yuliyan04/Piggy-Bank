@@ -63,7 +63,9 @@ function renderCollectionPage() {
                 </div>
                 <div class="page-header-actions">
                     <a href="/stats?id=${c.id}" data-link class="btn btn-secondary">Stats</a>
-                    <button class="btn btn-primary" id="add-coin-btn">+ Add Coin</button>
+                    <button class="btn btn-secondary" id="import-csv-btn">Import CSV</button>
+                    <button class="btn btn-secondary" id="export-csv-btn">Export CSV</button>
+                    <button class="btn btn-primary"   id="add-coin-btn">+ Add Coin</button>
                 </div>
             </div>
 
@@ -74,8 +76,9 @@ function renderCollectionPage() {
             <div id="coins-grid" class="grid-cards"></div>
         </div>`;
 
-    document.getElementById('add-coin-btn').addEventListener('click',
-        () => openCoinModal(c.id));
+    document.getElementById('add-coin-btn').addEventListener('click',  () => openCoinModal(c.id));
+    document.getElementById('export-csv-btn').addEventListener('click', () => exportCSV(c.id, c.name));
+    document.getElementById('import-csv-btn').addEventListener('click', () => openImportModal(c.id));
 
     bindFilterEvents();
     filterAndRender();
@@ -420,4 +423,188 @@ function setupImagePreview(inputId, previewId) {
         };
         reader.readAsDataURL(file);
     });
+}
+
+/* ============================================================
+   CSV Export
+   ============================================================ */
+async function exportCSV(collectionId, collectionName) {
+    try {
+        const response = await fetch(`/api/export/csv.php?collection_id=${collectionId}`, {
+            headers: { 'Authorization': `Bearer ${auth.getToken()}` },
+        });
+
+        if (!response.ok) {
+            const err = await response.json();
+            toast.error(err.message || 'Export failed.');
+            return;
+        }
+
+        const blob     = await response.blob();
+        const url      = URL.createObjectURL(blob);
+        const a        = document.createElement('a');
+        const filename = collectionName.replace(/[^a-z0-9_-]/gi, '_') + '_export.csv';
+        a.href         = url;
+        a.download     = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast.success('CSV exported!');
+    } catch (err) {
+        toast.error(err.message);
+    }
+}
+
+/* ============================================================
+   CSV Import - two-step modal
+   Step 1: file select
+   Step 2: preview + column mapping -> submit
+   ============================================================ */
+const COIN_FIELD_OPTIONS = [
+    { value: '',                  label: '— Ignore —' },
+    { value: 'name',              label: 'Name' },
+    { value: 'country',           label: 'Country' },
+    { value: 'country_code',      label: 'ISO Code' },
+    { value: 'historical_period', label: 'Historical Period' },
+    { value: 'estimated_value',   label: 'Estimated Value' },
+    { value: 'currency',          label: 'Currency' },
+    { value: 'condition_grade',   label: 'Condition Grade' },
+    { value: 'tags',              label: 'Tags' },
+    { value: 'notes',             label: 'Notes' },
+];
+
+function openImportModal(collectionId) {
+    modal.open('Import CSV', importStep1Html(), {
+        confirmLabel: 'Next',
+        onConfirm: () => {
+            const input = document.getElementById('csv-file-input');
+            if (!input?.files[0]) {
+                document.getElementById('csv-file-error').textContent = 'Please choose a CSV file.';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = e => showImportStep2(collectionId, e.target.result);
+            reader.readAsText(input.files[0]);
+        },
+    });
+}
+
+function importStep1Html() {
+    return `
+        <div class="form">
+            <p class="text-muted text-sm mb-1">
+                Select a CSV file to import coins into this collection.
+                The first row must be a header row.
+            </p>
+            <div class="form-group">
+                <label class="file-input-label" for="csv-file-input">
+                    <span>Choose CSV file</span>
+                </label>
+                <input type="file" id="csv-file-input" accept=".csv,text/csv">
+                <span class="field-error" id="csv-file-error"></span>
+            </div>
+            <p class="form-hint">
+                Expected columns: name, country, country_code, historical_period,
+                estimated_value, currency, condition_grade, tags, notes
+            </p>
+        </div>`;
+}
+
+function showImportStep2(collectionId, csvText) {
+    const { headers, rows } = csv.parse(csvText);
+
+    if (!headers.length || !rows.length) {
+        document.getElementById('csv-file-error').textContent = 'File is empty or invalid.';
+        return;
+    }
+
+    const autoMapping = csv.autoMap(headers);
+    const preview     = rows.slice(0, 5);
+
+    /* Rebuild modal body content in place */
+    const modalBody = document.querySelector('.modal-body');
+    if (!modalBody) return;
+
+    const mappingRows = headers.map(h => {
+        const options = COIN_FIELD_OPTIONS.map(f =>
+            `<option value="${f.value}" ${autoMapping[h] === f.value ? 'selected' : ''}>${f.label}</option>`
+        ).join('');
+        return `
+            <tr>
+                <td class="import-col-name">${escapeHtml(h)}</td>
+                <td class="import-col-sample text-muted text-sm">${escapeHtml(preview[0]?.[h] ?? '')}</td>
+                <td><select class="col-map-select" data-col="${escapeHtml(h)}">${options}</select></td>
+            </tr>`;
+    }).join('');
+
+    const previewCols = headers.map(h => `<th>${escapeHtml(h)}</th>`).join('');
+    const previewRows = preview.map(row =>
+        `<tr>${headers.map(h => `<td>${escapeHtml(row[h] ?? '')}</td>`).join('')}</tr>`
+    ).join('');
+
+    modalBody.innerHTML = `
+        <p class="text-sm mb-2">
+            <strong>${rows.length}</strong> row${rows.length !== 1 ? 's' : ''} found.
+            Map your CSV columns to coin fields below.
+        </p>
+
+        <h4 class="import-section-title">Column Mapping</h4>
+        <div class="import-table-wrapper">
+            <table class="import-table">
+                <thead><tr><th>CSV Column</th><th>Sample</th><th>Map To</th></tr></thead>
+                <tbody>${mappingRows}</tbody>
+            </table>
+        </div>
+
+        <h4 class="import-section-title mt-2">Preview (first ${preview.length} rows)</h4>
+        <div class="import-table-wrapper">
+            <table class="import-table">
+                <thead><tr>${previewCols}</tr></thead>
+                <tbody>${previewRows}</tbody>
+            </table>
+        </div>
+        <span class="form-error hidden" id="import-error"></span>`;
+
+    /* Replace the confirm button action */
+    const confirmBtn = document.getElementById('modal-confirm-btn');
+    if (confirmBtn) {
+        confirmBtn.textContent = `Import ${rows.length} rows`;
+        const newBtn = confirmBtn.cloneNode(true);
+        confirmBtn.replaceWith(newBtn);
+        newBtn.addEventListener('click', () => submitImport(collectionId, rows));
+    }
+}
+
+async function submitImport(collectionId, rows) {
+    const selects  = document.querySelectorAll('.col-map-select');
+    const mapping  = {};
+    selects.forEach(s => { mapping[s.dataset.col] = s.value; });
+
+    const mapped = csv.applyMapping(rows, mapping);
+
+    const confirmBtn = document.getElementById('modal-confirm-btn');
+    if (confirmBtn) { confirmBtn.disabled = true; confirmBtn.textContent = 'Importing...'; }
+
+    try {
+        const res = await api.post('/import/csv.php', {
+            collection_id: collectionId,
+            rows: mapped,
+        });
+
+        const { inserted, errors } = res.data;
+        modal.close();
+
+        if (inserted > 0) {
+            toast.success(`${inserted} coin${inserted !== 1 ? 's' : ''} imported!`);
+            await reloadCoins(collectionId);
+        }
+        if (errors?.length) {
+            errors.forEach(e => toast.error(e));
+        }
+    } catch (err) {
+        const errEl = document.getElementById('import-error');
+        if (errEl) { errEl.textContent = err.message; errEl.classList.remove('hidden'); }
+        if (confirmBtn) { confirmBtn.disabled = false; confirmBtn.textContent = 'Retry'; }
+    }
 }
