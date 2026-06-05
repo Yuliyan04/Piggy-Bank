@@ -7,7 +7,7 @@ registerRoute('/', function homePage() {
     document.getElementById('app').innerHTML = `
         <div class="hero">
             <div class="hero-inner container">
-                <div class="hero-coin">&#9711;</div>
+                <div class="hero-coin"><i class="fa-solid fa-coins"></i></div>
                 <h1 class="hero-title">Your Coin Collection,<br>Beautifully Organized</h1>
                 <p class="hero-subtitle">
                     Track every coin you own. Explore by country, period, and condition.

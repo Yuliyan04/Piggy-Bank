@@ -36,11 +36,11 @@ function renderCoinDetailPage(coin, listing = null) {
 
     const obverse = coin.obverse_image
         ? `<img src="/uploads/${coin.obverse_image}" alt="Obverse">`
-        : `<div class="coin-face-placeholder large">&#9711;</div>`;
+        : `<div class="coin-face-placeholder large"><i class="fa-regular fa-circle"></i></div>`;
 
     const reverse = coin.reverse_image
         ? `<img src="/uploads/${coin.reverse_image}" alt="Reverse">`
-        : `<div class="coin-face-placeholder large">&#8645;</div>`;
+        : `<div class="coin-face-placeholder large"><i class="fa-solid fa-circle-half-stroke"></i></div>`;
 
     const typeLabels = { sale: 'For Sale', trade: 'For Trade', wanted: 'Wanted' };
 

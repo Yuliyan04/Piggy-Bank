@@ -123,7 +123,7 @@ function renderFilterBar() {
     return `
         <div class="filter-bar">
             <div class="filter-search-wrapper">
-                <span class="filter-search-icon">&#128269;</span>
+                <span class="filter-search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
                 <input type="search" id="coin-search" class="filter-search-input"
                     placeholder="Search name, country, period, tags..."
                     value="${escapeHtml(_filters.search)}">
@@ -204,7 +204,7 @@ function filterAndRender() {
     if (!_allCoins.length) {
         grid.innerHTML = `
             <div class="empty-state" style="grid-column:1/-1">
-                <div class="empty-state-icon">&#9711;</div>
+                <div class="empty-state-icon"><i class="fa-solid fa-coins"></i></div>
                 <h3>No coins yet</h3>
                 <p>Add your first coin to this collection.</p>
             </div>`;
@@ -215,7 +215,7 @@ function filterAndRender() {
     if (!filtered.length) {
         grid.innerHTML = `
             <div class="empty-state" style="grid-column:1/-1">
-                <div class="empty-state-icon">&#128269;</div>
+                <div class="empty-state-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
                 <h3>No results</h3>
                 <p>No coins match your current filters.</p>
                 <button class="btn btn-secondary btn-sm" onclick="

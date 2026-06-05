@@ -7,8 +7,8 @@ function updateNavbar() {
 
     const html = user ? `
         <div class="navbar-inner container">
-            <a href="/dashboard" data-link class="navbar-brand">&#9711; Coin Collector</a>
-            <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle menu">&#9776;</button>
+            <a href="/dashboard" data-link class="navbar-brand"><i class="fa-solid fa-coins"></i> Coin Collector</a>
+            <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
             <div class="navbar-links" id="navbar-links">
                 ${navLink('/dashboard',    'Dashboard')}
                 ${navLink('/map',          'World Map')}
@@ -20,8 +20,8 @@ function updateNavbar() {
             </div>
         </div>` : `
         <div class="navbar-inner container">
-            <a href="/" data-link class="navbar-brand">&#9711; Coin Collector</a>
-            <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle menu">&#9776;</button>
+            <a href="/" data-link class="navbar-brand"><i class="fa-solid fa-coins"></i> Coin Collector</a>
+            <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
             <div class="navbar-links" id="navbar-links">
                 ${navLink('/global-stats', 'Global Stats')}
                 ${navLink('/login',        'Login')}

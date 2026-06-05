@@ -35,7 +35,7 @@ async function loadCollections() {
         if (!collections.length) {
             grid.innerHTML = `
                 <div class="empty-state" style="grid-column:1/-1">
-                    <div class="empty-state-icon">&#9711;</div>
+                    <div class="empty-state-icon"><i class="fa-solid fa-coins"></i></div>
                     <h3>No collections yet</h3>
                     <p>Create your first collection to start adding coins.</p>
                     <button class="btn btn-primary" onclick="openCreateCollectionModal()">Create collection</button>

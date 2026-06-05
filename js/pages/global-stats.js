@@ -17,7 +17,7 @@ registerRoute('/global-stats', async function globalStatsPage() {
         document.getElementById('app').innerHTML = `
             <div class="container">
                 <div class="empty-state" style="padding-top:5rem;">
-                    <div class="empty-state-icon">&#128202;</div>
+                    <div class="empty-state-icon"><i class="fa-solid fa-chart-bar"></i></div>
                     <h3>No public data yet</h3>
                     <p>Set a collection to Public to contribute to global stats.</p>
                     ${auth.isLoggedIn()
@@ -47,9 +47,9 @@ function renderGlobalStats(data) {
             <p class="page-subtitle mb-3">All public collections combined</p>
 
             <div class="stats-summary" style="grid-template-columns:repeat(3,1fr);">
-                ${statCard(data.total_coins,       'Public Coins',       '&#9711;')}
-                ${statCard(data.total_collections, 'Collections',        '&#128218;')}
-                ${statCard(data.total_collectors,  'Collectors',         '&#128101;')}
+                ${statCard(data.total_coins, 'Public Coins', '<i class="fa-solid fa-coins"></i>')}
+                ${statCard(data.total_collections, 'Collections', '<i class="fa-solid fa-layer-group"></i>')}
+                ${statCard(data.total_collectors, 'Collectors', '<i class="fa-solid fa-users"></i>')}
             </div>
 
             ${topCountries.length ? `
@@ -70,7 +70,7 @@ function renderGlobalStats(data) {
                 </div>
             </div>` : `
             <div class="empty-state" style="padding-top:3rem;">
-                <div class="empty-state-icon">&#127760;</div>
+                <div class="empty-state-icon"><i class="fa-solid fa-globe"></i></div>
                 <h3>No map data yet</h3>
                 <p>Coins need an ISO country code to appear here.</p>
             </div>`}

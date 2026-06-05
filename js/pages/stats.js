@@ -41,10 +41,10 @@ function renderStatsPage(data) {
             <p class="page-subtitle mb-3">${escapeHtml(c.name)}</p>
 
             <div class="stats-summary">
-                ${statCard(data.coin_count,                       'Total Coins',         '&#9711;')}
-                ${statCard(formatters.currency(data.total_value), 'Total Value',         '&#36;')}
-                ${statCard(data.unique_countries,                 'Countries',           '&#127760;')}
-                ${statCard(data.unique_periods,                   'Historical Periods',  '&#128336;')}
+                ${statCard(data.coin_count, 'Total Coins', '<i class="fa-solid fa-coins"></i>')}
+                ${statCard(formatters.currency(data.total_value), 'Total Value', '<i class="fa-solid fa-dollar-sign"></i>')}
+                ${statCard(data.unique_countries, 'Countries', '<i class="fa-solid fa-globe"></i>')}
+                ${statCard(data.unique_periods, 'Historical Periods', '<i class="fa-solid fa-clock-rotate-left"></i>')}
             </div>
 
             ${hasCharts ? `<div class="charts-grid">
@@ -67,7 +67,7 @@ function renderStatsPage(data) {
                 </div>` : ''}
             </div>` : `
             <div class="empty-state" style="padding-top:3rem;">
-                <div class="empty-state-icon">&#128202;</div>
+                <div class="empty-state-icon"><i class="fa-solid fa-chart-bar"></i></div>
                 <h3>Not enough data yet</h3>
                 <p>Add coins with country, period, and condition to see charts.</p>
                 <a href="/collection?id=${c.id}" data-link class="btn btn-primary">Add coins</a>

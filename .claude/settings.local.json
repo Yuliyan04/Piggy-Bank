@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php --version)",
+      "Bash(where php *)",
+      "PowerShell(php --version)",
+      "PowerShell(Get-Command php -ErrorAction SilentlyContinue)",
+      "PowerShell(Get-Command mysql -ErrorAction SilentlyContinue)",
+      "PowerShell(Get-ChildItem \"D:\\\\php\\\\install\" | Where-Object { $_.Name -match \"php|apache|mysql\" } | Select-Object Name)",
+      "Bash(gh pr *)"
+    ]
+  }
+}

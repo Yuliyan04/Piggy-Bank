@@ -32,7 +32,7 @@ registerRoute('/public', async function publicCollectionPage() {
                     ${coins.length
                         ? coins.map(renderPublicCoinCard).join('')
                         : `<div class="empty-state" style="grid-column:1/-1">
-                               <div class="empty-state-icon">&#9711;</div>
+                               <div class="empty-state-icon"><i class="fa-solid fa-coins"></i></div>
                                <h3>No coins in this collection yet</h3>
                            </div>`}
                 </div>
@@ -41,7 +41,7 @@ registerRoute('/public', async function publicCollectionPage() {
         document.getElementById('app').innerHTML = `
             <div class="container">
                 <div class="empty-state" style="padding-top:6rem;">
-                    <div class="empty-state-icon">&#128683;</div>
+                    <div class="empty-state-icon"><i class="fa-solid fa-circle-xmark"></i></div>
                     <h3>Collection not found</h3>
                     <p>This link may have expired or the collection is no longer public.</p>
                     <a href="/" data-link class="btn btn-primary">Go home</a>
@@ -53,10 +53,10 @@ registerRoute('/public', async function publicCollectionPage() {
 function renderPublicCoinCard(coin) {
     const obverse = coin.obverse_image
         ? `<img src="/uploads/${coin.obverse_image}" alt="Obverse" loading="lazy">`
-        : `<div class="coin-face-placeholder">&#9711;</div>`;
+        : `<div class="coin-face-placeholder"><i class="fa-regular fa-circle"></i></div>`;
     const reverse = coin.reverse_image
         ? `<img src="/uploads/${coin.reverse_image}" alt="Reverse" loading="lazy">`
-        : `<div class="coin-face-placeholder">&#8645;</div>`;
+        : `<div class="coin-face-placeholder"><i class="fa-solid fa-circle-half-stroke"></i></div>`;
     const meta = [coin.country, coin.historical_period].filter(Boolean).join(' - ');
 
     return `

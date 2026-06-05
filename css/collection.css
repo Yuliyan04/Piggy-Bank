@@ -105,7 +105,8 @@
     left: 0.75rem;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 0.9rem;
+    font-size: 0.8rem;
+    line-height: 1;
     pointer-events: none;
     color: var(--color-text-muted);
 }

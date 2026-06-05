@@ -66,7 +66,7 @@ function renderMarketplace(listings, options, activeFilters) {
                 ${listings.length
                     ? listings.map(renderListingCard).join('')
                     : `<div class="empty-state" style="grid-column:1/-1">
-                           <div class="empty-state-icon">&#128179;</div>
+                           <div class="empty-state-icon"><i class="fa-solid fa-tag"></i></div>
                            <h3>No listings yet</h3>
                            <p>Be the first - mark a coin as For Sale, For Trade, or Wanted from its detail page.</p>
                        </div>`}
@@ -114,7 +114,7 @@ function renderListingCard(l) {
                 ${l.coin_grade ? `<span class="listing-grade">${escapeHtml(l.coin_grade)}</span>` : ''}
                 ${l.notes ? `<p class="listing-notes">${escapeHtml(formatters.truncate(l.notes, 80))}</p>` : ''}
                 <div class="listing-footer">
-                    <span class="listing-seller">&#9711; ${escapeHtml(l.seller_username)}</span>
+                    <span class="listing-seller"><i class="fa-regular fa-circle-user"></i> ${escapeHtml(l.seller_username)}</span>
                     <a href="mailto:${escapeHtml(l.seller_email)}?subject=${subject}&body=${body}"
                        class="btn btn-primary btn-sm">Contact</a>
                 </div>
