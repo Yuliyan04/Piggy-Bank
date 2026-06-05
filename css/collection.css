@@ -32,6 +32,58 @@
 }
 
 /* ============================================================
+   CSV import modal
+   ============================================================ */
+.import-section-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.5rem;
+}
+
+.import-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+}
+
+.import-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.import-table th {
+    background: var(--color-surface-2);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.import-table td {
+    padding: 0.45rem 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+}
+
+.import-table tr:last-child td { border-bottom: none; }
+
+.import-col-name   { font-weight: 600; white-space: nowrap; }
+.import-col-sample { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.col-map-select {
+    padding: 0.3rem 0.5rem;
+    font-size: 0.82rem;
+    min-width: 140px;
+}
+
+/* ============================================================
    Filter bar
    ============================================================ */
 .filter-bar {
