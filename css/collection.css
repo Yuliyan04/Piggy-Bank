@@ -32,6 +32,83 @@
 }
 
 /* ============================================================
+   Filter bar
+   ============================================================ */
+.filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+}
+
+.filter-search-wrapper {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+}
+
+.filter-search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.9rem;
+    pointer-events: none;
+    color: var(--color-text-muted);
+}
+
+.filter-search-input {
+    width: 100%;
+    padding-left: 2.25rem;
+}
+
+/* Remove browser default search cancel button */
+.filter-search-input::-webkit-search-cancel-button { display: none; }
+
+.filter-select {
+    min-width: 140px;
+    flex-shrink: 0;
+}
+
+/* Active filter chips */
+.active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+    min-height: 0;
+}
+
+.filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.6rem;
+    background: rgba(201, 168, 76, 0.12);
+    border: 1px solid rgba(201, 168, 76, 0.35);
+    border-radius: 99px;
+    font-size: 0.8rem;
+    color: var(--color-primary-light);
+}
+
+.chip-remove {
+    font-size: 0.9rem;
+    color: var(--color-primary);
+    cursor: pointer;
+    line-height: 1;
+    padding: 0 0.1rem;
+    border-radius: 50%;
+    transition: color var(--transition);
+}
+.chip-remove:hover { color: var(--color-danger); }
+
+@media (max-width: 600px) {
+    .filter-bar { flex-direction: column; align-items: stretch; }
+    .filter-select { min-width: 0; }
+}
+
+/* ============================================================
    Coin detail page
    ============================================================ */
 .coin-detail-layout {
