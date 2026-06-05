@@ -95,25 +95,37 @@
 }
 
 .filter-search-wrapper {
-    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     flex: 1;
     min-width: 200px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 0 0.75rem;
+    transition: border-color var(--transition);
+}
+
+.filter-search-wrapper:focus-within {
+    border-color: var(--color-primary);
+    outline: none;
 }
 
 .filter-search-icon {
-    position: absolute;
-    left: 0.75rem;
-    top: 50%;
-    transform: translateY(-50%);
     font-size: 0.8rem;
-    line-height: 1;
-    pointer-events: none;
     color: var(--color-text-muted);
+    flex-shrink: 0;
 }
 
 .filter-search-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 0.6rem 0;
+    outline: none;
     width: 100%;
-    padding-left: 2.5rem;
+    color: var(--color-text);
 }
 
 /* Remove browser default search cancel button */
