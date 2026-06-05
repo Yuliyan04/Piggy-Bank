@@ -10,9 +10,10 @@ function updateNavbar() {
             <a href="/dashboard" data-link class="navbar-brand">&#9711; Coin Collector</a>
             <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle menu">&#9776;</button>
             <div class="navbar-links" id="navbar-links">
-                ${navLink('/dashboard',   'Dashboard')}
-                ${navLink('/map',         'World Map')}
-                ${navLink('/marketplace', 'Marketplace')}
+                ${navLink('/dashboard',    'Dashboard')}
+                ${navLink('/map',          'World Map')}
+                ${navLink('/marketplace',  'Marketplace')}
+                ${navLink('/global-stats', 'Global Stats')}
                 <span class="nav-divider"></span>
                 <span class="nav-username">${user.username}</span>
                 <button class="btn btn-ghost btn-sm" id="logout-btn">Logout</button>
@@ -22,7 +23,8 @@ function updateNavbar() {
             <a href="/" data-link class="navbar-brand">&#9711; Coin Collector</a>
             <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle menu">&#9776;</button>
             <div class="navbar-links" id="navbar-links">
-                ${navLink('/login',    'Login')}
+                ${navLink('/global-stats', 'Global Stats')}
+                ${navLink('/login',        'Login')}
                 <a href="/register" data-link class="btn btn-primary btn-sm">Register</a>
             </div>
         </div>`;

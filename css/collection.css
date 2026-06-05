@@ -274,3 +274,66 @@
         grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     }
 }
+
+/* ============================================================
+   Pagination
+   ============================================================ */
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1.5rem 0 0.5rem;
+}
+
+.pagination-info {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    min-width: 100px;
+    text-align: center;
+}
+
+/* ============================================================
+   Visual grade selector
+   ============================================================ */
+.grade-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+}
+
+.grade-btn {
+    padding: 0.3rem 0.75rem;
+    border-radius: 99px;
+    border: 1px solid var(--color-border);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    background: var(--color-surface-2);
+    cursor: pointer;
+    transition: border-color var(--transition), color var(--transition), background var(--transition);
+    user-select: none;
+}
+
+.grade-btn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.grade-btn.selected {
+    background: rgba(201, 168, 76, 0.15);
+    border-color: var(--color-primary);
+    color: var(--color-primary-light);
+}
+
+/* ============================================================
+   Global stats table wrapper
+   ============================================================ */
+.global-stats-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}
+
+.mt-3 { margin-top: 1.5rem; }
