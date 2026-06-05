@@ -1,1 +1,118 @@
-/* World map styles - implemented in PR 9 */
+/* ============================================================
+   Map controls
+   ============================================================ */
+.map-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.map-toggle {
+    display: flex;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.map-toggle-btn {
+    padding: 0.5rem 1.1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition);
+}
+
+.map-toggle-btn.active {
+    background: var(--color-primary);
+    color: #000;
+}
+
+.map-toggle-btn:not(.active):hover {
+    background: var(--color-surface-2);
+    color: var(--color-text);
+}
+
+/* ============================================================
+   Canvas wrapper and tooltip
+   ============================================================ */
+.map-canvas-wrapper {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    background: #0d1520;
+}
+
+.map-canvas {
+    display: block;
+    width: 100%;
+}
+
+.map-tooltip {
+    position: fixed;
+    z-index: 300;
+    background: var(--color-surface);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius);
+    padding: 0.6rem 0.9rem;
+    min-width: 160px;
+    max-width: 240px;
+    box-shadow: var(--shadow-lg);
+    pointer-events: none;
+}
+
+.map-tooltip strong {
+    display: block;
+    font-size: 0.95rem;
+    color: var(--color-text);
+    margin-bottom: 0.2rem;
+}
+
+.map-tooltip p {
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* ============================================================
+   Legend
+   ============================================================ */
+.map-legend {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+}
+
+.map-legend-label {
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+}
+
+.map-legend-scale {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.map-legend-dot {
+    display: inline-block;
+    border-radius: 50%;
+    background: var(--color-primary);
+    flex-shrink: 0;
+}
+
+.map-note {
+    margin-top: 0.75rem;
+}
+
+@media (max-width: 480px) {
+    .map-controls { flex-direction: column; align-items: flex-start; }
+}
