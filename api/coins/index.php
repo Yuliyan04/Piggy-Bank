@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../bootstrap.php';
 require_once dirname(__DIR__, 2) . '/middleware/auth.php';
+require_once dirname(__DIR__, 2) . '/models/Collection.php';
 require_once dirname(__DIR__, 2) . '/models/Coin.php';
 require_once dirname(__DIR__, 2) . '/utils/Upload.php';
 
@@ -16,6 +17,8 @@ if ($method === 'GET') {
     $collectionId = (int) ($_POST['collection_id'] ?? 0);
     if (!$collectionId) Response::error('collection_id is required.');
 
+    if (!Collection::findById($collectionId, $userId)) Response::notFound('Collection not found.');
+
     $data = [
         'name'             => trim($_POST['name']              ?? ''),
         'country'          => trim($_POST['country']           ?? ''),
@@ -23,7 +26,7 @@ if ($method === 'GET') {
         'historical_period'=> trim($_POST['historical_period'] ?? ''),
         'estimated_value'  => is_numeric($_POST['estimated_value'] ?? '') ? (float) $_POST['estimated_value'] : null,
         'currency'         => trim($_POST['currency']          ?? 'USD'),
-        'condition_grade'  => $_POST['condition_grade']        ?? null,
+        'condition_grade'  => $_POST['condition_grade']        ?: null,
         'tags'             => trim($_POST['tags']              ?? ''),
         'notes'            => trim($_POST['notes']             ?? ''),
     ];

@@ -127,7 +127,9 @@ function renderCoinDetailPage(coin, listing = null) {
         this.classList.toggle('flipped');
     });
 
-    document.getElementById('edit-coin-btn').addEventListener('click', () => openCoinModal(coin.collection_id, coin));
+    document.getElementById('edit-coin-btn').addEventListener('click', () => {
+        openCoinModal(coin.collection_id, coin, () => navigate(`/coin?id=${coin.id}`, true));
+    });
 
     document.getElementById('delete-coin-btn').addEventListener('click', () => {
         confirmDialog('Delete this coin? This cannot be undone.', async () => {

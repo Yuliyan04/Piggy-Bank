@@ -1,7 +1,9 @@
 /* Module state - reset on each page navigation */
 let _collection = null;
 let _allCoins   = [];
-let _filters    = { search: '', country: '', period: '' };
+let _filters    = { search: '', country: '', period: '', condition: '' };
+let _page       = 1;
+const _perPage  = 20;
 
 registerRoute('/collection', async function collectionPage() {
     if (!requireAuth()) return;
@@ -12,10 +14,12 @@ registerRoute('/collection', async function collectionPage() {
 
     /* Read any filters already in the URL */
     _filters = {
-        search:  params.get('search')  || '',
-        country: params.get('country') || '',
-        period:  params.get('period')  || '',
+        search:    params.get('search')    || '',
+        country:   params.get('country')   || '',
+        period:    params.get('period')    || '',
+        condition: params.get('condition') || '',
     };
+    _page = parseInt(params.get('page') || '1') || 1;
 
     document.getElementById('app').innerHTML = `
         <div class="container page">
@@ -81,6 +85,7 @@ function renderCollectionPage() {
             <div id="active-filters" class="active-filters"></div>
 
             <div id="coins-grid" class="grid-cards"></div>
+            <div id="pagination" class="pagination"></div>
         </div>`;
 
     document.getElementById('add-coin-btn').addEventListener('click',  () => openCoinModal(c.id));
@@ -99,18 +104,21 @@ function renderCollectionPage() {
    Filter bar
    ============================================================ */
 function renderFilterBar() {
-    const countries = uniqueValues(_allCoins, 'country');
-    const periods   = uniqueValues(_allCoins, 'historical_period');
+    const countries  = uniqueValues(_allCoins, 'country');
+    const periods    = uniqueValues(_allCoins, 'historical_period');
+    const conditions = uniqueValues(_allCoins, 'condition_grade');
 
     const countryOptions = countries.map(v =>
         `<option value="${escapeHtml(v)}" ${_filters.country === v ? 'selected' : ''}>${escapeHtml(v)}</option>`
     ).join('');
-
     const periodOptions = periods.map(v =>
         `<option value="${escapeHtml(v)}" ${_filters.period === v ? 'selected' : ''}>${escapeHtml(v)}</option>`
     ).join('');
+    const conditionOptions = conditions.map(v =>
+        `<option value="${escapeHtml(v)}" ${_filters.condition === v ? 'selected' : ''}>${escapeHtml(v)}</option>`
+    ).join('');
 
-    const hasFilters = _filters.search || _filters.country || _filters.period;
+    const hasFilters = _filters.search || _filters.country || _filters.period || _filters.condition;
 
     return `
         <div class="filter-bar">
@@ -130,6 +138,11 @@ function renderFilterBar() {
                 <option value="">All periods</option>
                 ${periodOptions}
             </select>` : ''}
+            ${conditions.length > 1 ? `
+            <select id="filter-condition" class="filter-select">
+                <option value="">All conditions</option>
+                ${conditionOptions}
+            </select>` : ''}
             <button id="clear-all-filters" class="btn btn-ghost btn-sm ${hasFilters ? '' : 'hidden'}">
                 Clear all
             </button>
@@ -138,25 +151,28 @@ function renderFilterBar() {
 
 function bindFilterEvents() {
     document.getElementById('coin-search')?.addEventListener('input', e => {
-        _filters.search = e.target.value.trim();
-        filterAndRender();
-        syncFiltersToURL();
+        _filters.search = e.target.value.trim(); _page = 1;
+        filterAndRender(); syncFiltersToURL();
     });
 
     document.getElementById('filter-country')?.addEventListener('change', e => {
-        _filters.country = e.target.value;
-        filterAndRender();
-        syncFiltersToURL();
+        _filters.country = e.target.value; _page = 1;
+        filterAndRender(); syncFiltersToURL();
     });
 
     document.getElementById('filter-period')?.addEventListener('change', e => {
-        _filters.period = e.target.value;
-        filterAndRender();
-        syncFiltersToURL();
+        _filters.period = e.target.value; _page = 1;
+        filterAndRender(); syncFiltersToURL();
+    });
+
+    document.getElementById('filter-condition')?.addEventListener('change', e => {
+        _filters.condition = e.target.value; _page = 1;
+        filterAndRender(); syncFiltersToURL();
     });
 
     document.getElementById('clear-all-filters')?.addEventListener('click', () => {
-        _filters = { search: '', country: '', period: '' };
+        _filters = { search: '', country: '', period: '', condition: '' };
+        _page = 1;
         renderCollectionPage();
         syncFiltersToURL();
     });
@@ -168,24 +184,20 @@ function bindFilterEvents() {
 function filterAndRender() {
     const filtered = applyFilters(_allCoins, _filters);
 
-    /* Update clear-all visibility */
-    const hasFilters = _filters.search || _filters.country || _filters.period;
+    const hasFilters = _filters.search || _filters.country || _filters.period || _filters.condition;
     document.getElementById('clear-all-filters')?.classList.toggle('hidden', !hasFilters);
 
-    /* Render active chips */
     renderActiveChips();
 
-    /* Update subtitle */
     const subtitle = document.getElementById('coin-count-subtitle');
     if (subtitle) {
-        const total    = _allCoins.length;
-        const showing  = filtered.length;
+        const total   = _allCoins.length;
+        const showing = filtered.length;
         subtitle.textContent = hasFilters
             ? `Showing ${showing} of ${total} coin${total !== 1 ? 's' : ''}`
             : `${total} coin${total !== 1 ? 's' : ''} • ${formatters.currency(_collection.total_value)} total value`;
     }
 
-    /* Render grid */
     const grid = document.getElementById('coins-grid');
     if (!grid) return;
 
@@ -196,6 +208,7 @@ function filterAndRender() {
                 <h3>No coins yet</h3>
                 <p>Add your first coin to this collection.</p>
             </div>`;
+        renderPagination(0);
         return;
     }
 
@@ -206,18 +219,41 @@ function filterAndRender() {
                 <h3>No results</h3>
                 <p>No coins match your current filters.</p>
                 <button class="btn btn-secondary btn-sm" onclick="
-                    _filters={search:'',country:'',period:''};
-                    renderCollectionPage(); syncFiltersToURL();">
+                    _filters={search:'',country:'',period:'',condition:''};
+                    _page=1; renderCollectionPage(); syncFiltersToURL();">
                     Clear filters
                 </button>
             </div>`;
+        renderPagination(0);
         return;
     }
 
-    grid.innerHTML = filtered.map(renderCoinCard).join('');
+    const totalPages = Math.ceil(filtered.length / _perPage);
+    _page            = Math.min(Math.max(1, _page), totalPages);
+    const start      = (_page - 1) * _perPage;
+    grid.innerHTML   = filtered.slice(start, start + _perPage).map(renderCoinCard).join('');
+    renderPagination(totalPages);
 }
 
-function applyFilters(coins, { search, country, period }) {
+function renderPagination(totalPages) {
+    const el = document.getElementById('pagination');
+    if (!el) return;
+    if (totalPages <= 1) { el.innerHTML = ''; return; }
+
+    el.innerHTML = `
+        <button class="btn btn-ghost btn-sm" id="prev-page" ${_page <= 1 ? 'disabled' : ''}>&larr; Prev</button>
+        <span class="pagination-info">Page ${_page} of ${totalPages}</span>
+        <button class="btn btn-ghost btn-sm" id="next-page" ${_page >= totalPages ? 'disabled' : ''}>Next &rarr;</button>`;
+
+    el.querySelector('#prev-page')?.addEventListener('click', () => {
+        _page--; filterAndRender(); syncFiltersToURL(); window.scrollTo(0, 0);
+    });
+    el.querySelector('#next-page')?.addEventListener('click', () => {
+        _page++; filterAndRender(); syncFiltersToURL(); window.scrollTo(0, 0);
+    });
+}
+
+function applyFilters(coins, { search, country, period, condition }) {
     return coins.filter(coin => {
         if (search) {
             const q   = search.toLowerCase();
@@ -225,8 +261,9 @@ function applyFilters(coins, { search, country, period }) {
                 .filter(Boolean).join(' ').toLowerCase();
             if (!hay.includes(q)) return false;
         }
-        if (country && coin.country !== country) return false;
-        if (period  && coin.historical_period !== period) return false;
+        if (country   && coin.country          !== country)   return false;
+        if (period    && coin.historical_period !== period)    return false;
+        if (condition && coin.condition_grade   !== condition) return false;
         return true;
     });
 }
@@ -236,9 +273,10 @@ function renderActiveChips() {
     if (!container) return;
 
     const chips = [];
-    if (_filters.search)  chips.push(chip(`"${_filters.search}"`, 'search'));
-    if (_filters.country) chips.push(chip(_filters.country, 'country'));
-    if (_filters.period)  chips.push(chip(_filters.period,  'period'));
+    if (_filters.search)    chips.push(chip(`"${_filters.search}"`, 'search'));
+    if (_filters.country)   chips.push(chip(_filters.country, 'country'));
+    if (_filters.period)    chips.push(chip(_filters.period,  'period'));
+    if (_filters.condition) chips.push(chip(_filters.condition, 'condition'));
 
     container.innerHTML = chips.join('');
 }
@@ -252,14 +290,18 @@ function chip(label, key) {
 
 function clearFilter(key) {
     _filters[key] = '';
-    document.getElementById(key === 'search' ? 'coin-search'      :
-                             key === 'country' ? 'filter-country'  : 'filter-period')
-        ?.dispatchEvent(new Event('change'));
-
+    _page = 1;
     if (key === 'search') {
         const input = document.getElementById('coin-search');
-        if (input) { input.value = ''; _filters.search = ''; filterAndRender(); syncFiltersToURL(); }
+        if (input) input.value = '';
+    } else {
+        const elId = key === 'country' ? 'filter-country' :
+                     key === 'period'  ? 'filter-period'  : 'filter-condition';
+        const el = document.getElementById(elId);
+        if (el) el.value = '';
     }
+    filterAndRender();
+    syncFiltersToURL();
 }
 
 function uniqueValues(coins, field) {
@@ -268,9 +310,11 @@ function uniqueValues(coins, field) {
 
 function syncFiltersToURL() {
     const params = new URLSearchParams({ id: _collection.id });
-    if (_filters.search)  params.set('search',  _filters.search);
-    if (_filters.country) params.set('country', _filters.country);
-    if (_filters.period)  params.set('period',  _filters.period);
+    if (_filters.search)    params.set('search',    _filters.search);
+    if (_filters.country)   params.set('country',   _filters.country);
+    if (_filters.period)    params.set('period',     _filters.period);
+    if (_filters.condition) params.set('condition',  _filters.condition);
+    if (_page > 1)          params.set('page',       _page);
     history.replaceState({}, '', `/collection?${params}`);
 }
 
@@ -294,7 +338,7 @@ async function reloadCoins(collectionId) {
 /* ============================================================
    Coin form modal (carried over from PR 4)
    ============================================================ */
-function openCoinModal(collectionId, coin = null) {
+function openCoinModal(collectionId, coin = null, onAfterSave = null) {
     const isEdit = !!coin;
 
     modal.open(isEdit ? 'Edit Coin' : 'Add Coin', coinFormHtml(coin), {
@@ -312,6 +356,7 @@ function openCoinModal(collectionId, coin = null) {
                     toast.success('Coin added!');
                 }
                 modal.close();
+                if (onAfterSave) { onAfterSave(); return; }
                 await reloadCoins(collectionId);
             } catch (err) {
                 const errEl = document.getElementById('coin-form-error');
@@ -322,15 +367,33 @@ function openCoinModal(collectionId, coin = null) {
 
     setupImagePreview('obverse_image', 'obverse-preview');
     setupImagePreview('reverse_image', 'reverse-preview');
+    setupGradeSelector();
+}
+
+function setupGradeSelector() {
+    const selector = document.getElementById('grade-selector');
+    const hidden   = document.getElementById('coin-grade');
+    if (!selector || !hidden) return;
+    selector.addEventListener('click', e => {
+        const btn = e.target.closest('.grade-btn');
+        if (!btn) return;
+        selector.querySelectorAll('.grade-btn').forEach(b => b.classList.remove('selected'));
+        if (hidden.value === btn.dataset.grade) {
+            hidden.value = '';
+        } else {
+            btn.classList.add('selected');
+            hidden.value = btn.dataset.grade;
+        }
+    });
 }
 
 function coinFormHtml(coin = null) {
     const c          = coin || {};
-    const grades     = ['', 'Poor', 'Fair', 'Good', 'Fine', 'VF', 'EF', 'UNC'];
+    const grades     = ['Poor', 'Fair', 'Good', 'Fine', 'VF', 'EF', 'UNC'];
     const currencies = ['USD', 'EUR', 'BGN', 'GBP', 'JPY'];
 
-    const gradeOptions    = grades.map(g =>
-        `<option value="${g}" ${c.condition_grade === g ? 'selected' : ''}>${g || '- Select grade -'}</option>`
+    const gradeButtons    = grades.map(g =>
+        `<button type="button" class="grade-btn${c.condition_grade === g ? ' selected' : ''}" data-grade="${g}">${g}</button>`
     ).join('');
     const currencyOptions = currencies.map(cur =>
         `<option value="${cur}" ${(c.currency || 'USD') === cur ? 'selected' : ''}>${cur}</option>`
@@ -395,8 +458,12 @@ function coinFormHtml(coin = null) {
                 </div>
             </div>
             <div class="form-group">
-                <label for="coin-grade">Condition</label>
-                <select id="coin-grade" name="condition_grade">${gradeOptions}</select>
+                <label>Condition</label>
+                <div class="grade-selector" id="grade-selector">
+                    ${gradeButtons}
+                </div>
+                <input type="hidden" id="coin-grade" name="condition_grade"
+                    value="${escapeHtml(c.condition_grade || '')}">
             </div>
             <div class="form-group">
                 <label for="coin-tags">Tags <span class="form-hint">(comma-separated)</span></label>
