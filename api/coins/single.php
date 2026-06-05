@@ -25,7 +25,7 @@ if ($method === 'GET') {
         'historical_period'=> trim($_POST['historical_period'] ?? $coin['historical_period']),
         'estimated_value'  => is_numeric($_POST['estimated_value'] ?? '') ? (float) $_POST['estimated_value'] : $coin['estimated_value'],
         'currency'         => trim($_POST['currency']          ?? $coin['currency']),
-        'condition_grade'  => $_POST['condition_grade']        ?? $coin['condition_grade'],
+        'condition_grade'  => $_POST['condition_grade']        ?: $coin['condition_grade'],
         'tags'             => trim($_POST['tags']              ?? $coin['tags']),
         'notes'            => trim($_POST['notes']             ?? $coin['notes']),
         'obverse_image'    => $coin['obverse_image'],

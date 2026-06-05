@@ -338,7 +338,7 @@ async function reloadCoins(collectionId) {
 /* ============================================================
    Coin form modal (carried over from PR 4)
    ============================================================ */
-function openCoinModal(collectionId, coin = null) {
+function openCoinModal(collectionId, coin = null, onAfterSave = null) {
     const isEdit = !!coin;
 
     modal.open(isEdit ? 'Edit Coin' : 'Add Coin', coinFormHtml(coin), {
@@ -356,6 +356,7 @@ function openCoinModal(collectionId, coin = null) {
                     toast.success('Coin added!');
                 }
                 modal.close();
+                if (onAfterSave) { onAfterSave(); return; }
                 await reloadCoins(collectionId);
             } catch (err) {
                 const errEl = document.getElementById('coin-form-error');

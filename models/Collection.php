@@ -73,13 +73,16 @@ class Collection {
     }
 
     public static function update(int $id, int $userId, array $data): bool {
-        /* Generate share token if switching to "shared" and one doesn't exist yet */
-        $token = null;
+        $check = getDB()->prepare('SELECT share_token FROM collections WHERE id = ? AND user_id = ?');
+        $check->execute([$id, $userId]);
+        $existing = $check->fetchColumn();
+
         if ($data['visibility'] === 'shared') {
-            $check = getDB()->prepare('SELECT share_token FROM collections WHERE id = ? AND user_id = ?');
-            $check->execute([$id, $userId]);
-            $existing = $check->fetchColumn();
-            $token    = $existing ?: bin2hex(random_bytes(16));
+            $token = $existing ?: bin2hex(random_bytes(16));
+        } elseif ($data['visibility'] === 'private') {
+            $token = null;
+        } else {
+            $token = $existing ?: null;
         }
 
         $stmt = getDB()->prepare(
