@@ -35,44 +35,29 @@
     color: var(--color-text);
 }
 
-.map-canvas-wrapper {
-    position: relative;
+.map-leaflet-wrapper {
     border-radius: var(--radius-lg);
     overflow: hidden;
     border: 1px solid var(--color-border);
-    background: #0d1520;
 }
 
-.map-canvas {
-    display: block;
+#map-container {
+    height: 460px;
     width: 100%;
 }
 
-.map-tooltip {
-    position: fixed;
-    z-index: 300;
+.leaflet-tooltip {
     background: var(--color-surface);
     border: 1px solid var(--color-primary);
     border-radius: var(--radius);
-    padding: 0.6rem 0.9rem;
-    min-width: 160px;
-    max-width: 240px;
-    box-shadow: var(--shadow-lg);
-    pointer-events: none;
-}
-
-.map-tooltip strong {
-    display: block;
-    font-size: 0.95rem;
     color: var(--color-text);
-    margin-bottom: 0.2rem;
+    font-size: 0.85rem;
+    box-shadow: var(--shadow-lg);
 }
 
-.map-tooltip p {
-    font-size: 0.82rem;
-    color: var(--color-text-muted);
-    margin: 0;
-    line-height: 1.4;
+.leaflet-tooltip strong {
+    display: block;
+    margin-bottom: 0.15rem;
 }
 
 .map-legend {

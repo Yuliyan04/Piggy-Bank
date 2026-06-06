@@ -19,7 +19,8 @@ const MAP_COORDS = {
 let _mapMode = 'personal';
 let _collections = [];
 let _selectedColId = null;
-let _bubbleData = [];
+let _leafletMap = null;
+let _markerLayer = null;
 
 registerRoute('/map', async function mapPage() {
     if (!requireAuth()) return;
@@ -48,6 +49,8 @@ registerRoute('/map', async function mapPage() {
 });
 
 function renderMapPage() {
+    if (_leafletMap) { _leafletMap.remove(); _leafletMap = null; _markerLayer = null; }
+
     const colOptions = _collections.map(c =>
         `<option value="${c.id}" ${c.id === _selectedColId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
     ).join('');
@@ -63,10 +66,8 @@ function renderMapPage() {
 
             <div class="map-controls">
                 <div class="map-toggle">
-                    <button class="map-toggle-btn ${_mapMode === 'personal' ? 'active' : ''}"
-                            id="btn-personal">My Collection</button>
-                    <button class="map-toggle-btn ${_mapMode === 'global' ? 'active' : ''}"
-                            id="btn-global">Global (Public)</button>
+                    <button class="map-toggle-btn ${_mapMode === 'personal' ? 'active' : ''}" id="btn-personal">My Collection</button>
+                    <button class="map-toggle-btn ${_mapMode === 'global' ? 'active' : ''}" id="btn-global">Global (Public)</button>
                 </div>
                 ${_mapMode === 'personal' && _collections.length ? `
                 <select id="collection-select" class="filter-select">
@@ -74,13 +75,8 @@ function renderMapPage() {
                 </select>` : ''}
             </div>
 
-            <div class="map-canvas-wrapper">
-                <canvas id="map-canvas" class="map-canvas"></canvas>
-                <div class="map-tooltip hidden" id="map-tooltip">
-                    <strong id="tt-country"></strong>
-                    <p id="tt-stats"></p>
-                    <p id="tt-periods" class="text-sm text-muted"></p>
-                </div>
+            <div class="map-leaflet-wrapper">
+                <div id="map-container"></div>
             </div>
 
             <div class="map-legend">
@@ -99,6 +95,16 @@ function renderMapPage() {
             </p>
         </div>`;
 
+    _leafletMap = L.map('map-container', { zoomControl: true }).setView([20, 10], 2);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
+        subdomains: 'abcd',
+        maxZoom: 19,
+    }).addTo(_leafletMap);
+
+    _markerLayer = L.layerGroup().addTo(_leafletMap);
+
     document.getElementById('btn-personal').addEventListener('click', async () => {
         _mapMode = 'personal';
         renderMapPage();
@@ -113,8 +119,6 @@ function renderMapPage() {
         _selectedColId = parseInt(e.target.value);
         await loadAndDraw();
     });
-
-    setupMapHover();
 }
 
 async function loadAndDraw() {
@@ -137,147 +141,40 @@ async function loadAndDraw() {
     const sub = document.getElementById('map-subtitle');
     if (sub) sub.textContent = subtitle;
 
-    drawMap(mapData);
+    drawMarkers(mapData);
 }
 
-function drawMap(mapData) {
-    const canvas = document.getElementById('map-canvas');
-    if (!canvas) return;
+function drawMarkers(mapData) {
+    if (!_markerLayer) return;
+    _markerLayer.clearLayers();
 
-    const dpr = window.devicePixelRatio || 1;
-    const W = canvas.offsetWidth || canvas.parentElement.offsetWidth || 800;
-    const H = Math.round(W * 0.52);
-
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    canvas.style.height = H + 'px';
-
-    const ctx = canvas.getContext('2d');
-    ctx.scale(dpr, dpr);
-
-    ctx.fillStyle = '#0d1520';
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.strokeStyle = '#182030';
-    ctx.lineWidth = 0.8;
-    for (let lon = -180; lon <= 180; lon += 30) {
-        const [x] = project(0, lon, W, H);
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-    }
-    for (let lat = -60; lat <= 75; lat += 30) {
-        const [, y] = project(lat, 0, W, H);
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-    }
-
-    const [, eqY] = project(0, 0, W, H);
-    ctx.strokeStyle = '#223040';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(0, eqY); ctx.lineTo(W, eqY); ctx.stroke();
-
-    if (!mapData.length) {
-        ctx.fillStyle = '#555';
-        ctx.font = '16px Segoe UI, system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('No coins with ISO codes found', W / 2, H / 2);
-        _bubbleData = [];
-        return;
-    }
+    if (!mapData.length) return;
 
     const maxCount = Math.max(...mapData.map(d => parseInt(d.coin_count)));
-    _bubbleData = [];
 
     mapData.forEach(d => {
         const coords = MAP_COORDS[d.country_code?.toUpperCase()];
         if (!coords) return;
 
-        const [x, y] = project(coords[0], coords[1], W, H);
         const count = parseInt(d.coin_count);
-        const r = Math.max(7, Math.sqrt(count / maxCount) * 28);
-        const alpha = 0.45 + (count / maxCount) * 0.55;
+        const ratio = count / maxCount;
+        const radius = Math.max(8, Math.sqrt(ratio) * 30);
+        const fillOpacity = 0.5 + ratio * 0.45;
 
-        const grd = ctx.createRadialGradient(x, y, 0, x, y, r * 1.8);
-        grd.addColorStop(0,   `rgba(201,168,76,${alpha * 0.35})`);
-        grd.addColorStop(1,   'rgba(201,168,76,0)');
-        ctx.fillStyle = grd;
-        ctx.beginPath(); ctx.arc(x, y, r * 1.8, 0, Math.PI * 2); ctx.fill();
+        const marker = L.circleMarker([coords[0], coords[1]], {
+            radius,
+            color: '#e8c96a',
+            weight: 1.5,
+            fillColor: '#c9a84c',
+            fillOpacity,
+        });
 
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = '#c9a84c';
-        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-        ctx.globalAlpha = 1;
+        const periods = d.periods ? `<br><span style="color:#999">${d.periods}</span>` : '';
+        marker.bindTooltip(
+            `<strong>${d.country || d.country_code}</strong><br>${count} coin${count !== 1 ? 's' : ''} · ${formatters.currency(d.total_value)}${periods}`,
+            { direction: 'top', offset: [0, -radius] }
+        );
 
-        ctx.strokeStyle = '#e8c96a';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        if (r >= 13) {
-            ctx.fillStyle = '#000';
-            ctx.font = `bold ${Math.min(Math.round(r * 0.72), 13)}px Segoe UI,system-ui,sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(count, x, y);
-            ctx.textBaseline = 'alphabetic';
-        }
-
-        _bubbleData.push({ x, y, r, data: d });
-    });
-}
-
-function project(lat, lon, W, H) {
-    const x = ((lon + 180) / 360) * W;
-    const latRad = Math.min(82, Math.max(-82, lat)) * Math.PI / 180;
-    const mercN = Math.log(Math.tan(Math.PI / 4 + latRad / 2));
-    const y = H / 2 - (W * mercN / (2 * Math.PI));
-    return [x, y];
-}
-
-function setupMapHover() {
-    const canvas = document.getElementById('map-canvas');
-    const tooltip = document.getElementById('map-tooltip');
-    if (!canvas || !tooltip) return;
-
-    const getPos = e => {
-        const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.offsetWidth / rect.width;
-        const scaleY = canvas.offsetHeight / rect.height;
-        return [(e.clientX - rect.left) * scaleX, (e.clientY - rect.top) * scaleY];
-    };
-
-    canvas.addEventListener('mousemove', e => {
-        const [mx, my] = getPos(e);
-        const hit = _bubbleData.find(b => Math.hypot(mx - b.x, my - b.y) <= b.r + 4);
-
-        if (hit) {
-            const d = hit.data;
-            document.getElementById('tt-country').textContent = d.country || d.country_code;
-            document.getElementById('tt-stats').textContent =
-                `${d.coin_count} coin${d.coin_count != 1 ? 's' : ''} · ${formatters.currency(d.total_value)}`;
-            document.getElementById('tt-periods').textContent = d.periods || '';
-
-            const rect = canvas.getBoundingClientRect();
-            const cx = hit.x / (canvas.offsetWidth / rect.width) + rect.left + window.scrollX;
-            const cy = hit.y / (canvas.offsetHeight / rect.height) + rect.top + window.scrollY;
-
-            tooltip.style.left = (cx + 14) + 'px';
-            tooltip.style.top = (cy - 10) + 'px';
-            tooltip.classList.remove('hidden');
-            canvas.style.cursor = 'pointer';
-        } else {
-            tooltip.classList.add('hidden');
-            canvas.style.cursor = 'default';
-        }
-    });
-
-    canvas.addEventListener('mouseleave', () => {
-        tooltip.classList.add('hidden');
-    });
-
-    canvas.addEventListener('click', e => {
-        const [mx, my] = getPos(e);
-        const hit = _bubbleData.find(b => Math.hypot(mx - b.x, my - b.y) <= b.r + 4);
-        if (hit) {
-            const d = hit.data;
-            toast.info(`${d.country || d.country_code}: ${d.coin_count} coin${d.coin_count != 1 ? 's' : ''}`);
-        }
+        marker.addTo(_markerLayer);
     });
 }
