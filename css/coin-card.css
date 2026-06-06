@@ -4,9 +4,12 @@
 
 .coin-card-wrapper {
     perspective: 1000px;
+    width: 180px;
+    flex-shrink: 0;
 }
 
 .coin-card {
+    display: block;
     position: relative;
     width: 180px;
     height: 180px;

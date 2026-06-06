@@ -10,12 +10,12 @@ registerRoute('/login', function loginPage() {
 
                 <form id="auth-form" class="auth-form" novalidate>
                     <div class="form-group">
-                        <label for="email">Email</label>
+                        <label for="email">Email <span class="required-mark">*</span></label>
                         <input type="email" id="email" placeholder="you@example.com" autocomplete="email" required>
                         <span class="field-error" id="email-error"></span>
                     </div>
                     <div class="form-group">
-                        <label for="password">Password</label>
+                        <label for="password">Password <span class="required-mark">*</span></label>
                         <input type="password" id="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" autocomplete="current-password" required>
                         <span class="field-error" id="password-error"></span>
                     </div>

@@ -10,17 +10,17 @@ registerRoute('/register', function registerPage() {
 
                 <form id="auth-form" class="auth-form" novalidate>
                     <div class="form-group">
-                        <label for="username">Username</label>
+                        <label for="username">Username <span class="required-mark">*</span></label>
                         <input type="text" id="username" placeholder="CoinMaster99" autocomplete="username" required>
                         <span class="field-error" id="username-error"></span>
                     </div>
                     <div class="form-group">
-                        <label for="email">Email</label>
+                        <label for="email">Email <span class="required-mark">*</span></label>
                         <input type="email" id="email" placeholder="you@example.com" autocomplete="email" required>
                         <span class="field-error" id="email-error"></span>
                     </div>
                     <div class="form-group">
-                        <label for="password">Password</label>
+                        <label for="password">Password <span class="required-mark">*</span></label>
                         <input type="password" id="password" placeholder="min. 6 characters" autocomplete="new-password" required>
                         <span class="field-error" id="password-error"></span>
                     </div>

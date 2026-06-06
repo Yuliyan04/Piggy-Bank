@@ -124,7 +124,7 @@ function collectionFormHtml(c = {}) {
     return `
         <div class="form">
             <div class="form-group">
-                <label for="col-name">Name</label>
+                <label for="col-name">Name <span class="required-mark">*</span></label>
                 <input type="text" id="col-name" placeholder="e.g. Bulgarian Coins"
                     value="${escapeHtml(c.name || '')}" maxlength="255">
                 <span class="field-error" id="col-name-error"></span>

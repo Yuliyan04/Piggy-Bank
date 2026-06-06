@@ -104,9 +104,10 @@ function renderCollectionPage() {
    Filter bar
    ============================================================ */
 function renderFilterBar() {
-    const countries  = uniqueValues(_allCoins, 'country');
-    const periods    = uniqueValues(_allCoins, 'historical_period');
-    const conditions = uniqueValues(_allCoins, 'condition_grade');
+    const countries      = uniqueValues(_allCoins, 'country');
+    const periods        = uniqueValues(_allCoins, 'historical_period');
+    const conditions     = uniqueValues(_allCoins, 'condition_grade');
+    const hasUnknownPeriod = _allCoins.some(c => !c.historical_period);
 
     const countryOptions = countries.map(v =>
         `<option value="${escapeHtml(v)}" ${_filters.country === v ? 'selected' : ''}>${escapeHtml(v)}</option>`
@@ -114,11 +115,15 @@ function renderFilterBar() {
     const periodOptions = periods.map(v =>
         `<option value="${escapeHtml(v)}" ${_filters.period === v ? 'selected' : ''}>${escapeHtml(v)}</option>`
     ).join('');
+    const unknownPeriodOption = hasUnknownPeriod
+        ? `<option value="__unknown__" ${_filters.period === '__unknown__' ? 'selected' : ''}>Unknown</option>`
+        : '';
     const conditionOptions = conditions.map(v =>
         `<option value="${escapeHtml(v)}" ${_filters.condition === v ? 'selected' : ''}>${escapeHtml(v)}</option>`
     ).join('');
 
     const hasFilters = _filters.search || _filters.country || _filters.period || _filters.condition;
+    const showPeriod = periods.length >= 1 || hasUnknownPeriod;
 
     return `
         <div class="filter-bar">
@@ -128,17 +133,18 @@ function renderFilterBar() {
                     placeholder="Search name, country, period, tags..."
                     value="${escapeHtml(_filters.search)}">
             </div>
-            ${countries.length > 1 ? `
+            ${countries.length >= 1 ? `
             <select id="filter-country" class="filter-select">
                 <option value="">All countries</option>
                 ${countryOptions}
             </select>` : ''}
-            ${periods.length > 1 ? `
+            ${showPeriod ? `
             <select id="filter-period" class="filter-select">
                 <option value="">All periods</option>
                 ${periodOptions}
+                ${unknownPeriodOption}
             </select>` : ''}
-            ${conditions.length > 1 ? `
+            ${conditions.length >= 1 ? `
             <select id="filter-condition" class="filter-select">
                 <option value="">All conditions</option>
                 ${conditionOptions}
@@ -261,8 +267,11 @@ function applyFilters(coins, { search, country, period, condition }) {
                 .filter(Boolean).join(' ').toLowerCase();
             if (!hay.includes(q)) return false;
         }
-        if (country   && coin.country          !== country)   return false;
-        if (period    && coin.historical_period !== period)    return false;
+        if (country && coin.country !== country) return false;
+        if (period) {
+            if (period === '__unknown__') { if (coin.historical_period) return false; }
+            else if (coin.historical_period !== period) return false;
+        }
         if (condition && coin.condition_grade   !== condition) return false;
         return true;
     });
@@ -275,7 +284,7 @@ function renderActiveChips() {
     const chips = [];
     if (_filters.search)    chips.push(chip(`"${_filters.search}"`, 'search'));
     if (_filters.country)   chips.push(chip(_filters.country, 'country'));
-    if (_filters.period)    chips.push(chip(_filters.period,  'period'));
+    if (_filters.period)    chips.push(chip(_filters.period === '__unknown__' ? 'Unknown period' : _filters.period, 'period'));
     if (_filters.condition) chips.push(chip(_filters.condition, 'condition'));
 
     container.innerHTML = chips.join('');
@@ -346,6 +355,19 @@ function openCoinModal(collectionId, coin = null, onAfterSave = null) {
         onConfirm: async () => {
             const fd = new FormData(document.getElementById('coin-form'));
             if (!isEdit) fd.append('collection_id', collectionId);
+
+            const name      = fd.get('name')?.trim();
+            const country   = fd.get('country')?.trim();
+            const condition = fd.get('condition_grade')?.trim();
+            const errEl     = document.getElementById('coin-form-error');
+            if (!name || !country || !condition) {
+                const missing = [];
+                if (!name)      missing.push('coin name');
+                if (!country)   missing.push('country');
+                if (!condition) missing.push('condition');
+                if (errEl) { errEl.textContent = `Required: ${missing.join(', ')}.`; errEl.classList.remove('hidden'); }
+                return;
+            }
 
             try {
                 if (isEdit) {
@@ -424,13 +446,13 @@ function coinFormHtml(coin = null) {
                 </div>
             </div>
             <div class="form-group">
-                <label for="coin-name">Name <span class="form-hint">(optional)</span></label>
+                <label for="coin-name">Name <span class="required-mark">*</span></label>
                 <input type="text" id="coin-name" name="name" placeholder="e.g. 1 Lev 1981"
                     value="${escapeHtml(c.name || '')}">
             </div>
             <div class="form-row">
                 <div class="form-group">
-                    <label for="coin-country">Country</label>
+                    <label for="coin-country">Country <span class="required-mark">*</span></label>
                     <div class="country-picker">
                         <input type="text" id="coin-country" name="country"
                             placeholder="Search country..." autocomplete="off"
@@ -463,7 +485,7 @@ function coinFormHtml(coin = null) {
                 </div>
             </div>
             <div class="form-group">
-                <label>Condition</label>
+                <label>Condition <span class="required-mark">*</span></label>
                 <div class="grade-selector" id="grade-selector">
                     ${gradeButtons}
                 </div>

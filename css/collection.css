@@ -21,6 +21,7 @@
 .grid-cards:has(.coin-card-wrapper) {
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     justify-items: center;
+    align-items: start;
 }
 
 /* Coin card grade label */
