@@ -3,7 +3,7 @@
 ## Technologies
 
 ### Frontend
-**HTML, CSS, JavaScript** (vanilla — no frameworks)
+**HTML, CSS, JavaScript** (vanilla - no frameworks)
 - Single-page app via vanilla JS routing using the History API
 - CSS-only coin flip animation using `transform: rotateY()` and `perspective`
 - DOM manipulation for rendering cards, modals, and forms

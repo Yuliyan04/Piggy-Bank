@@ -34,7 +34,7 @@
 
 ## Import / Export
 - Export a collection to CSV (button inside the collection page)
-- Import coins from a CSV file — use **test_coins.csv** from the project root as a test file:
+- Import coins from a CSV file - use **test_coins.csv** from the project root as a test file:
   1. Open a collection
   2. Click Import CSV
   3. Select `test_coins.csv`
