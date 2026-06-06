@@ -3,7 +3,7 @@ let _collection = null;
 let _allCoins   = [];
 let _filters    = { search: '', country: '', period: '', condition: '' };
 let _page       = 1;
-const _perPage  = 20;
+const _perPage  = 12;
 
 registerRoute('/collection', async function collectionPage() {
     if (!requireAuth()) return;
@@ -104,26 +104,7 @@ function renderCollectionPage() {
    Filter bar
    ============================================================ */
 function renderFilterBar() {
-    const countries      = uniqueValues(_allCoins, 'country');
-    const periods        = uniqueValues(_allCoins, 'historical_period');
-    const conditions     = uniqueValues(_allCoins, 'condition_grade');
-    const hasUnknownPeriod = _allCoins.some(c => !c.historical_period);
-
-    const countryOptions = countries.map(v =>
-        `<option value="${escapeHtml(v)}" ${_filters.country === v ? 'selected' : ''}>${escapeHtml(v)}</option>`
-    ).join('');
-    const periodOptions = periods.map(v =>
-        `<option value="${escapeHtml(v)}" ${_filters.period === v ? 'selected' : ''}>${escapeHtml(v)}</option>`
-    ).join('');
-    const unknownPeriodOption = hasUnknownPeriod
-        ? `<option value="__unknown__" ${_filters.period === '__unknown__' ? 'selected' : ''}>Unknown</option>`
-        : '';
-    const conditionOptions = conditions.map(v =>
-        `<option value="${escapeHtml(v)}" ${_filters.condition === v ? 'selected' : ''}>${escapeHtml(v)}</option>`
-    ).join('');
-
     const hasFilters = _filters.search || _filters.country || _filters.period || _filters.condition;
-    const showPeriod = periods.length >= 1 || hasUnknownPeriod;
 
     return `
         <div class="filter-bar">
@@ -133,22 +114,16 @@ function renderFilterBar() {
                     placeholder="Search name, country, period, tags..."
                     value="${escapeHtml(_filters.search)}">
             </div>
-            ${countries.length >= 1 ? `
-            <select id="filter-country" class="filter-select">
-                <option value="">All countries</option>
-                ${countryOptions}
-            </select>` : ''}
-            ${showPeriod ? `
-            <select id="filter-period" class="filter-select">
-                <option value="">All periods</option>
-                ${periodOptions}
-                ${unknownPeriodOption}
-            </select>` : ''}
-            ${conditions.length >= 1 ? `
-            <select id="filter-condition" class="filter-select">
-                <option value="">All conditions</option>
-                ${conditionOptions}
-            </select>` : ''}
+            <select id="filter-type-select" class="filter-select">
+                <option value="">Filter by...</option>
+                <option value="country">Country</option>
+                <option value="period">Period</option>
+                <option value="condition">Condition</option>
+            </select>
+            <select id="filter-value-select" class="filter-select" disabled>
+                <option value="">Select value...</option>
+            </select>
+            <button id="add-filter-btn" class="btn btn-secondary btn-sm" disabled>+ Add</button>
             <button id="clear-all-filters" class="btn btn-ghost btn-sm ${hasFilters ? '' : 'hidden'}">
                 Clear all
             </button>
@@ -161,19 +136,61 @@ function bindFilterEvents() {
         filterAndRender(); syncFiltersToURL();
     });
 
-    document.getElementById('filter-country')?.addEventListener('change', e => {
-        _filters.country = e.target.value; _page = 1;
-        filterAndRender(); syncFiltersToURL();
+    const typeSelect  = document.getElementById('filter-type-select');
+    const valueSelect = document.getElementById('filter-value-select');
+    const addBtn      = document.getElementById('add-filter-btn');
+
+    typeSelect?.addEventListener('change', () => {
+        const type = typeSelect.value;
+        valueSelect.innerHTML = '<option value="">Select value...</option>';
+        valueSelect.disabled  = !type;
+        addBtn.disabled       = true;
+
+        if (!type) return;
+
+        const countries       = uniqueValues(_allCoins, 'country');
+        const periods         = uniqueValues(_allCoins, 'historical_period');
+        const conditions      = uniqueValues(_allCoins, 'condition_grade');
+        const hasUnknownPeriod = _allCoins.some(c => !c.historical_period);
+
+        let options = [];
+        if (type === 'country')   options = countries;
+        if (type === 'period')    options = periods;
+        if (type === 'condition') options = conditions;
+
+        options.forEach(v => {
+            const opt = document.createElement('option');
+            opt.value = v; opt.textContent = v;
+            valueSelect.appendChild(opt);
+        });
+
+        if (type === 'period' && hasUnknownPeriod) {
+            const opt = document.createElement('option');
+            opt.value = '__unknown__'; opt.textContent = 'Unknown';
+            valueSelect.appendChild(opt);
+        }
+
+        /* Pre-select current active filter for this type */
+        const current = _filters[type];
+        if (current) valueSelect.value = current;
     });
 
-    document.getElementById('filter-period')?.addEventListener('change', e => {
-        _filters.period = e.target.value; _page = 1;
-        filterAndRender(); syncFiltersToURL();
+    valueSelect?.addEventListener('change', () => {
+        addBtn.disabled = !valueSelect.value;
     });
 
-    document.getElementById('filter-condition')?.addEventListener('change', e => {
-        _filters.condition = e.target.value; _page = 1;
+    addBtn?.addEventListener('click', () => {
+        const type  = typeSelect.value;
+        const value = valueSelect.value;
+        if (!type || !value) return;
+        _filters[type] = value;
+        _page = 1;
         filterAndRender(); syncFiltersToURL();
+        /* Reset selectors */
+        typeSelect.value  = '';
+        valueSelect.innerHTML = '<option value="">Select value...</option>';
+        valueSelect.disabled  = true;
+        addBtn.disabled       = true;
     });
 
     document.getElementById('clear-all-filters')?.addEventListener('click', () => {
@@ -592,6 +609,11 @@ function openImportModal(collectionId) {
             reader.onload = e => showImportStep2(collectionId, e.target.result);
             reader.readAsText(input.files[0]);
         },
+    });
+
+    document.getElementById('csv-file-input')?.addEventListener('change', function () {
+        const label = document.querySelector('label[for="csv-file-input"] span');
+        if (label) label.textContent = this.files[0] ? this.files[0].name : 'Choose CSV file';
     });
 }
 

@@ -34,11 +34,11 @@ if ($method === 'GET') {
 
     try {
         if (!empty($_FILES['obverse_image']['name'])) {
-            Upload::delete($coin['obverse_image']);
+            if ($coin['obverse_image']) Upload::delete($coin['obverse_image']);
             $data['obverse_image'] = Upload::save($_FILES['obverse_image'], 'obv');
         }
         if (!empty($_FILES['reverse_image']['name'])) {
-            Upload::delete($coin['reverse_image']);
+            if ($coin['reverse_image']) Upload::delete($coin['reverse_image']);
             $data['reverse_image'] = Upload::save($_FILES['reverse_image'], 'rev');
         }
     } catch (RuntimeException $e) {
@@ -51,8 +51,8 @@ if ($method === 'GET') {
 } elseif ($method === 'DELETE') {
     $deleted = Coin::delete($id, $userId);
     if ($deleted) {
-        Upload::delete($deleted['obverse_image']);
-        Upload::delete($deleted['reverse_image']);
+        if ($deleted['obverse_image']) Upload::delete($deleted['obverse_image']);
+        if ($deleted['reverse_image']) Upload::delete($deleted['reverse_image']);
     }
     Response::success(null, 200, 'Coin deleted');
 
