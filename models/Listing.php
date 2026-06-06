@@ -38,9 +38,15 @@ class Listing {
         return $stmt->fetchAll();
     }
 
-    public static function findByCoin(int $coinId): ?array {
-        $stmt = getDB()->prepare('SELECT * FROM listings WHERE coin_id = ? LIMIT 1');
+    public static function findByCoin(int $coinId): array {
+        $stmt = getDB()->prepare('SELECT * FROM listings WHERE coin_id = ? ORDER BY created_at ASC');
         $stmt->execute([$coinId]);
+        return $stmt->fetchAll();
+    }
+
+    public static function findByCoinAndType(int $coinId, string $type): ?array {
+        $stmt = getDB()->prepare('SELECT * FROM listings WHERE coin_id = ? AND type = ? LIMIT 1');
+        $stmt->execute([$coinId, $type]);
         return $stmt->fetch() ?: null;
     }
 

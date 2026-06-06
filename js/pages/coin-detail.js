@@ -11,25 +11,24 @@ registerRoute('/coin', async function coinDetailPage() {
             <div class="skeleton skeleton-text"  style="width:140px;margin:0 auto;"></div>
         </div>`;
 
-    let coin, listing;
+    let coin, listings;
     try {
         const [coinRes, listingRes] = await Promise.all([
             api.get(`/coins/single.php?id=${coinId}`),
-            fetch(`/api/listings/index.php`).then(r => r.json()).catch(() => null),
+            api.get(`/listings/index.php?coin_id=${coinId}`).catch(() => null),
         ]);
-        coin    = coinRes.data;
-        /* Find listing for this specific coin from the global list */
-        listing = listingRes?.data?.listings?.find(l => l.coin_id == coinId) || null;
+        coin     = coinRes.data;
+        listings = listingRes?.data?.listings || [];
     } catch (err) {
         toast.error(err.message);
         navigate('/dashboard');
         return;
     }
 
-    renderCoinDetailPage(coin, listing);
+    renderCoinDetailPage(coin, listings);
 });
 
-function renderCoinDetailPage(coin, listing = null) {
+function renderCoinDetailPage(coin, listings = []) {
     const grade  = coin.condition_grade ? formatters.conditionLabel(coin.condition_grade) : null;
     const tags   = formatters.tags(coin.tags);
     const meta   = [coin.country, coin.historical_period].filter(Boolean).join(' - ');
@@ -42,18 +41,27 @@ function renderCoinDetailPage(coin, listing = null) {
         ? `<img src="/uploads/${coin.reverse_image}" alt="Reverse">`
         : `<div class="coin-face-placeholder large"><i class="fa-solid fa-circle-half-stroke"></i></div>`;
 
-    const typeLabels = { sale: 'For Sale', trade: 'For Trade', wanted: 'Wanted' };
+    const typeLabels  = { sale: 'For Sale', trade: 'For Trade', wanted: 'Wanted' };
+    const usedTypes   = new Set(listings.map(l => l.type));
+    const allTypes    = ['sale', 'trade', 'wanted'];
+    const canAddMore  = usedTypes.size < allTypes.length;
 
-    const listingPanel = listing
-        ? `<div class="listing-panel listing-active">
-               <span class="badge badge-success">${typeLabels[listing.type]}</span>
-               ${listing.price ? `<span class="listing-price">${formatters.currency(listing.price)}</span>` : ''}
-               <button class="btn btn-ghost btn-sm" id="remove-listing-btn">Remove listing</button>
-           </div>`
-        : `<div class="listing-panel">
-               <p class="text-muted text-sm">List this coin on the marketplace</p>
-               <button class="btn btn-secondary btn-sm" id="add-listing-btn">+ Add listing</button>
-           </div>`;
+    const activePanels = listings.map(l => `
+        <div class="listing-panel listing-active">
+            <span class="badge badge-success">${typeLabels[l.type]}</span>
+            ${l.price ? `<span class="listing-price">${formatters.currency(l.price)}</span>` : ''}
+            <button class="btn btn-ghost btn-sm remove-listing-btn" data-id="${l.id}" style="margin-left:auto;">Remove</button>
+        </div>`).join('');
+
+    const listingPanel = `
+        <div>
+            <p class="text-sm mb-1" style="color:var(--color-primary-light);font-weight:600;">Marketplace</p>
+            ${activePanels}
+            ${canAddMore ? `
+            <div class="listing-panel">
+                <button class="btn btn-secondary btn-sm" id="add-listing-btn">+ Add listing</button>
+            </div>` : ''}
+        </div>`;
 
     document.getElementById('app').innerHTML = `
         <div class="container page">
@@ -141,34 +149,43 @@ function renderCoinDetailPage(coin, listing = null) {
         });
     });
 
-    document.getElementById('add-listing-btn')?.addEventListener('click', () => openListingModal(coin));
+    document.getElementById('add-listing-btn')?.addEventListener('click', () => openListingModal(coin, listings));
 
-    document.getElementById('remove-listing-btn')?.addEventListener('click', async () => {
-        if (!listing) return;
-        confirmDialog('Remove this listing from the marketplace?', async () => {
-            try {
-                await api.delete(`/listings/single.php?id=${listing.id}`);
-                toast.success('Listing removed.');
-                renderCoinDetailPage(coin, null);
-            } catch (err) { toast.error(err.message); }
+    document.querySelectorAll('.remove-listing-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const id = parseInt(btn.dataset.id);
+            confirmDialog('Remove this listing from the marketplace?', async () => {
+                try {
+                    await api.delete(`/listings/single.php?id=${id}`);
+                    toast.success('Listing removed.');
+                    const res = await api.get(`/listings/index.php?coin_id=${coin.id}`);
+                    renderCoinDetailPage(coin, res?.data?.listings || []);
+                } catch (err) { toast.error(err.message); }
+            });
         });
     });
 }
 
-function openListingModal(coin) {
+function openListingModal(coin, existingListings = []) {
+    const usedTypes    = new Set(existingListings.map(l => l.type));
+    const typeLabels   = { sale: 'For Sale', trade: 'For Trade', wanted: 'Wanted' };
+    const availableOpts = ['sale', 'trade', 'wanted']
+        .filter(t => !usedTypes.has(t))
+        .map(t => `<option value="${t}">${typeLabels[t]}</option>`)
+        .join('');
+
     modal.open('Add to Marketplace', `
         <div class="form">
             <div class="form-group">
                 <label for="listing-type">Listing Type</label>
-                <select id="listing-type">
-                    <option value="sale">For Sale</option>
-                    <option value="trade">For Trade</option>
-                    <option value="wanted">Wanted</option>
-                </select>
+                <select id="listing-type">${availableOpts}</select>
             </div>
             <div class="form-group" id="price-group">
                 <label for="listing-price">Price <span class="form-hint">(optional)</span></label>
-                <input type="number" id="listing-price" placeholder="0.00" min="0" step="0.01">
+                <div style="display:flex;align-items:center;gap:0.5rem;">
+                    <span class="text-muted text-sm" style="flex-shrink:0;font-weight:600;">USD</span>
+                    <input type="number" id="listing-price" placeholder="0.00" min="0" step="0.01" style="flex:1;">
+                </div>
             </div>
             <div class="form-group">
                 <label for="listing-notes">Notes <span class="form-hint">(optional)</span></label>
@@ -193,7 +210,8 @@ function openListingModal(coin) {
                 });
                 modal.close();
                 toast.success('Coin listed on marketplace!');
-                navigate(`/coin?id=${coin.id}`);
+                const res = await api.get(`/listings/index.php?coin_id=${coin.id}`);
+                renderCoinDetailPage(coin, res?.data?.listings || []);
             } catch (err) {
                 const el = document.getElementById('listing-error');
                 if (el) { el.textContent = err.message; el.classList.remove('hidden'); }
@@ -201,7 +219,9 @@ function openListingModal(coin) {
         },
     });
 
-    document.getElementById('listing-type').addEventListener('change', e => {
-        document.getElementById('price-group').style.display = e.target.value === 'sale' ? '' : 'none';
-    });
+    const listingTypeEl  = document.getElementById('listing-type');
+    const priceGroupEl   = document.getElementById('price-group');
+    const updatePrice    = () => { priceGroupEl.style.display = listingTypeEl.value === 'sale' ? '' : 'none'; };
+    listingTypeEl.addEventListener('change', updatePrice);
+    updatePrice();
 }

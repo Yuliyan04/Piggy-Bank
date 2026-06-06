@@ -74,7 +74,7 @@
 - Open a collection and click **Statistics**
 - Check the stat cards: total coins, total value, countries, historical periods
 - Check the charts: condition distribution, value by country, value by period
-- Charts only appear when coins have country, period, and condition filled in
+- Each chart appears independently: condition chart needs condition filled in, country/period charts need the respective field + an estimated value
 
 ---
 

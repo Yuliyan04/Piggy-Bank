@@ -6,6 +6,13 @@ require_once dirname(__DIR__, 2) . '/middleware/auth.php';
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
+    /* If coin_id provided, return all listings for that coin (owner view) */
+    if (!empty($_GET['coin_id'])) {
+        $userId = requireAuth();
+        $coinId = (int) $_GET['coin_id'];
+        Response::success(['listings' => Listing::findByCoin($coinId)]);
+    }
+
     $filters = [
         'type'    => $_GET['type']    ?? '',
         'country' => $_GET['country'] ?? '',
@@ -32,8 +39,8 @@ if ($method === 'GET') {
     $coin = Coin::findById($coinId, $userId);
     if (!$coin) Response::notFound('Coin not found.');
 
-    /* Remove existing listing for this coin before creating a new one */
-    $existing = Listing::findByCoin($coinId);
+    /* Replace only if same type already exists for this coin */
+    $existing = Listing::findByCoinAndType($coinId, $type);
     if ($existing) Listing::delete($existing['id'], $userId);
 
     $id = Listing::create($coinId, $userId, $type, $price, $notes);
