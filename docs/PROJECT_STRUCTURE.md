@@ -47,16 +47,24 @@
 - PHP 8.2 or newer available on your PATH
 
 **Steps**
-1. Import the database schema:
+1. Import the database schema and demo data:
    - Open phpMyAdmin at `http://localhost/phpmyadmin`
    - Create a database named `coin_collector`
    - Import `db/schema.sql`
+   - Import `db/seed.sql` (loads demo accounts, collections, and coins)
 2. Open a terminal in the project root and run:
    ```
    php -S localhost:8000 router.php
    ```
 3. Open your browser at `http://localhost:8000`
 4. To stop the server press **Ctrl + C**
+
+**Demo credentials**
+
+| Username | Email | Password |
+|----------|-------|----------|
+| ypalov | test@test.ts | *(ask the project author)* |
+| july | test2@test.ts | *(ask the project author)* |
 
 ---
 

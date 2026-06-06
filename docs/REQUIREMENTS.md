@@ -55,7 +55,7 @@ Reference site for inspiration: [ucoin.net](https://ucoin.net/)
 
 ### Import / Export
 - Export any collection to **CSV**
-- Import coins from a **CSV** file (with column mapping UI)
+- Import coins from a **CSV** file (with column mapping UI); the file `test_coins.csv` in the project root can be used to test this feature
 
 ### Statistics
 - Per-collection dashboard with coin count, total value, countries, periods
