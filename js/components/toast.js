@@ -18,6 +18,6 @@ const toast = {
     },
 
     success(message) { this.show(message, 'success'); },
-    error(message)   { this.show(message, 'error'); },
-    info(message)    { this.show(message, 'info'); },
+    error(message) { this.show(message, 'error'); },
+    info(message) { this.show(message, 'info'); },
 };

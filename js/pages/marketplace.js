@@ -1,5 +1,5 @@
-let _allListings  = [];
-let _mktFilters   = { type: '', country: '', period: '' };
+let _allListings = [];
+let _mktFilters = { type: '', country: '', period: '' };
 
 registerRoute('/marketplace', async function marketplacePage() {
     _mktFilters = { type: '', country: '', period: '' };
@@ -19,7 +19,7 @@ registerRoute('/marketplace', async function marketplacePage() {
         </div>`;
 
     try {
-        const res    = await api.get('/listings/index.php');
+        const res = await api.get('/listings/index.php');
         _allListings = res.data.listings;
         renderMarketplace();
     } catch (err) {
@@ -63,15 +63,15 @@ function renderMarketplace() {
 }
 
 function bindMktFilterEvents() {
-    const typeSelect  = document.getElementById('mkt-filter-type');
+    const typeSelect = document.getElementById('mkt-filter-type');
     const valueSelect = document.getElementById('mkt-filter-value');
-    const addBtn      = document.getElementById('mkt-add-filter-btn');
+    const addBtn = document.getElementById('mkt-add-filter-btn');
 
     typeSelect?.addEventListener('change', () => {
         const dim = typeSelect.value;
         valueSelect.innerHTML = '<option value="">Select value...</option>';
-        valueSelect.disabled  = !dim;
-        addBtn.disabled       = true;
+        valueSelect.disabled = !dim;
+        addBtn.disabled = true;
         if (!dim) return;
 
         let options = [];
@@ -103,14 +103,14 @@ function bindMktFilterEvents() {
     });
 
     addBtn?.addEventListener('click', () => {
-        const dim   = typeSelect.value;
+        const dim = typeSelect.value;
         const value = valueSelect.value;
         if (!dim || !value) return;
         _mktFilters[dim] = value;
-        typeSelect.value  = '';
+        typeSelect.value = '';
         valueSelect.innerHTML = '<option value="">Select value...</option>';
-        valueSelect.disabled  = true;
-        addBtn.disabled       = true;
+        valueSelect.disabled = true;
+        addBtn.disabled = true;
         applyMktFilters();
     });
 
@@ -122,10 +122,9 @@ function bindMktFilterEvents() {
 
 function applyMktFilters() {
     const typeLabels = { sale: 'For Sale', trade: 'For Trade', wanted: 'Wanted' };
-    const dimLabels  = { type: 'Type', country: 'Country', period: 'Period' };
+    const dimLabels = { type: 'Type', country: 'Country', period: 'Period' };
     const hasFilters = _mktFilters.type || _mktFilters.country || _mktFilters.period;
 
-    /* Active filter chips */
     const chipsEl = document.getElementById('mkt-active-filters');
     if (chipsEl) {
         chipsEl.innerHTML = Object.entries(_mktFilters)
@@ -142,9 +141,9 @@ function applyMktFilters() {
     document.getElementById('mkt-clear-filters')?.classList.toggle('hidden', !hasFilters);
 
     const filtered = _allListings.filter(l => {
-        if (_mktFilters.type    && l.type         !== _mktFilters.type)    return false;
-        if (_mktFilters.country && l.coin_country  !== _mktFilters.country) return false;
-        if (_mktFilters.period  && l.coin_period   !== _mktFilters.period)  return false;
+        if (_mktFilters.type && l.type !== _mktFilters.type) return false;
+        if (_mktFilters.country && l.coin_country !== _mktFilters.country) return false;
+        if (_mktFilters.period && l.coin_period !== _mktFilters.period) return false;
         return true;
     });
 

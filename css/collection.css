@@ -1,6 +1,3 @@
-/* ============================================================
-   Collection page
-   ============================================================ */
 .collection-breadcrumb {
     margin-bottom: 0.25rem;
     display: flex;
@@ -9,7 +6,6 @@
     flex-wrap: wrap;
 }
 
-/* Coin card grid skeleton */
 .coin-card-skeleton {
     width: 180px;
     height: 180px;
@@ -17,14 +13,12 @@
     justify-self: center;
 }
 
-/* Override grid for coin cards - centred circles */
 .grid-cards:has(.coin-card-wrapper) {
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     justify-items: center;
     align-items: start;
 }
 
-/* Coin card grade label */
 .coin-card-grade {
     font-size: 0.72rem;
     font-weight: 600;
@@ -32,9 +26,6 @@
     display: block;
 }
 
-/* ============================================================
-   CSV import modal
-   ============================================================ */
 .import-section-title {
     font-size: 0.85rem;
     font-weight: 600;
@@ -75,7 +66,7 @@
 
 .import-table tr:last-child td { border-bottom: none; }
 
-.import-col-name   { font-weight: 600; white-space: nowrap; }
+.import-col-name { font-weight: 600; white-space: nowrap; }
 .import-col-sample { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .col-map-select {
@@ -84,9 +75,6 @@
     min-width: 140px;
 }
 
-/* ============================================================
-   Country picker
-   ============================================================ */
 .country-picker {
     position: relative;
 }
@@ -132,9 +120,6 @@
     flex-shrink: 0;
 }
 
-/* ============================================================
-   Filter bar
-   ============================================================ */
 .filter-bar {
     display: flex;
     align-items: center;
@@ -178,7 +163,6 @@
     color: var(--color-text);
 }
 
-/* Remove browser default search cancel button */
 .filter-search-input::-webkit-search-cancel-button { display: none; }
 
 .filter-select {
@@ -186,7 +170,6 @@
     flex-shrink: 0;
 }
 
-/* Active filter chips */
 .active-filters {
     display: flex;
     flex-wrap: wrap;
@@ -223,9 +206,6 @@
     .filter-select { min-width: 0; }
 }
 
-/* ============================================================
-   Coin detail page
-   ============================================================ */
 .coin-detail-layout {
     display: grid;
     grid-template-columns: auto 1fr;
@@ -234,7 +214,6 @@
     margin-top: 1.5rem;
 }
 
-/* Larger flip coin for detail view */
 .coin-detail-wrapper {
     perspective: 1000px;
     width: 260px;
@@ -338,9 +317,6 @@
     }
 }
 
-/* ============================================================
-   Pagination
-   ============================================================ */
 .pagination {
     display: flex;
     align-items: center;
@@ -356,9 +332,6 @@
     text-align: center;
 }
 
-/* ============================================================
-   Visual grade selector
-   ============================================================ */
 .grade-selector {
     display: flex;
     flex-wrap: wrap;
@@ -390,9 +363,6 @@
     color: var(--color-primary-light);
 }
 
-/* ============================================================
-   Global stats table wrapper
-   ============================================================ */
 .global-stats-table-wrapper {
     overflow-x: auto;
     border: 1px solid var(--color-border);

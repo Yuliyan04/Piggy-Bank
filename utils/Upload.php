@@ -22,7 +22,7 @@ class Upload {
         };
 
         $filename = $prefix . '_' . bin2hex(random_bytes(8)) . '.' . $ext;
-        $dest     = UPLOAD_DIR . $filename;
+        $dest = UPLOAD_DIR . $filename;
 
         if (!move_uploaded_file($file['tmp_name'], $dest)) {
             throw new RuntimeException('Failed to save uploaded file.');

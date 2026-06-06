@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/models/Listing.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'DELETE') Response::methodNotAllowed();
 
 $userId = requireAuth();
-$id     = (int) ($_GET['id'] ?? 0);
+$id = (int) ($_GET['id'] ?? 0);
 
 if (!$id) Response::error('Listing ID is required.');
 

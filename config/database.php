@@ -1,16 +1,12 @@
 <?php
-/**
- * Returns a singleton PDO connection to the MySQL database.
- * All queries must use prepared statements - never interpolate user data.
- */
 function getDB(): PDO {
     static $pdo = null;
     if ($pdo !== null) return $pdo;
 
-    $host    = 'localhost';
-    $dbname  = 'coin_collector';
-    $user    = 'root';
-    $pass    = '';             // Change if your MariaDB root has a password
+    $host = 'localhost';
+    $dbname = 'coin_collector';
+    $user = 'root';
+    $pass = '';
     $charset = 'utf8mb4';
 
     $dsn = "mysql:host=$host;dbname=$dbname;charset=$charset";

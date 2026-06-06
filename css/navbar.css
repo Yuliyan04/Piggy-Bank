@@ -67,7 +67,6 @@
     padding: 0.25rem 0.5rem;
 }
 
-/* Hero section (home page) */
 .hero {
     min-height: calc(100vh - var(--navbar-height));
     display: flex;

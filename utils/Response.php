@@ -1,8 +1,4 @@
 <?php
-/**
- * Standardised JSON response helpers.
- * Each function sends headers, outputs JSON, and terminates the script.
- */
 class Response {
     public static function success(mixed $data = null, int $status = 200, string $message = 'OK'): never {
         http_response_code($status);

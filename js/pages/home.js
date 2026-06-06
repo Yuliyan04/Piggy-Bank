@@ -14,7 +14,7 @@ registerRoute('/', function homePage() {
                     Share your collection with the world.
                 </p>
                 <div class="hero-actions">
-                    <a href="/login"    data-link class="btn btn-primary">Start collecting</a>
+                    <a href="/login" data-link class="btn btn-primary">Start collecting</a>
                     <a href="/register" data-link class="btn btn-secondary">Sign up</a>
                 </div>
             </div>

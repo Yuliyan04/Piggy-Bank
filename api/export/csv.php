@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/models/Collection.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') Response::methodNotAllowed();
 
-$userId       = requireAuth();
+$userId = requireAuth();
 $collectionId = (int) ($_GET['collection_id'] ?? 0);
 
 if (!$collectionId) Response::error('collection_id is required.');
@@ -25,7 +25,6 @@ $coins = $stmt->fetchAll();
 
 $filename = preg_replace('/[^a-z0-9_-]/i', '_', $collection['name']) . '_export.csv';
 
-/* Override the JSON header set in bootstrap.php */
 header('Content-Type: text/csv; charset=utf-8');
 header('Content-Disposition: attachment; filename="' . $filename . '"');
 header('Cache-Control: no-cache, no-store');
@@ -39,15 +38,15 @@ fputcsv($out, [
 
 foreach ($coins as $coin) {
     fputcsv($out, [
-        $coin['name']              ?? '',
-        $coin['country']           ?? '',
-        $coin['country_code']      ?? '',
+        $coin['name'] ?? '',
+        $coin['country'] ?? '',
+        $coin['country_code'] ?? '',
         $coin['historical_period'] ?? '',
-        $coin['estimated_value']   ?? '',
-        $coin['currency']          ?? '',
-        $coin['condition_grade']   ?? '',
-        $coin['tags']              ?? '',
-        $coin['notes']             ?? '',
+        $coin['estimated_value'] ?? '',
+        $coin['currency'] ?? '',
+        $coin['condition_grade'] ?? '',
+        $coin['tags'] ?? '',
+        $coin['notes'] ?? '',
     ]);
 }
 

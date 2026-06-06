@@ -1,9 +1,4 @@
 <?php
-/**
- * Included at the top of every API file.
- * Sets JSON headers, loads config/utils, handles preflight.
- */
-
 $root = dirname(__DIR__);
 require_once $root . '/config/app.php';
 require_once $root . '/config/database.php';

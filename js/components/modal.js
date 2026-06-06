@@ -18,7 +18,7 @@ const modal = {
 
         overlay.classList.remove('hidden');
 
-        overlay.querySelector('#modal-close-btn').addEventListener('click',  () => this.close());
+        overlay.querySelector('#modal-close-btn').addEventListener('click', () => this.close());
         overlay.querySelector('#modal-cancel-btn')?.addEventListener('click', () => this.close());
         overlay.querySelector('#modal-confirm-btn')?.addEventListener('click', () => onConfirm && onConfirm());
 

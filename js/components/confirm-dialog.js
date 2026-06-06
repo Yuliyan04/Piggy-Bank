@@ -1,7 +1,3 @@
-/**
- * Styled confirm dialog using the existing modal overlay.
- * Replaces browser-native window.confirm() everywhere in the app.
- */
 function confirmDialog(message, onConfirm, { label = 'Confirm', danger = true } = {}) {
     const overlay = document.getElementById('modal-overlay');
 

@@ -5,7 +5,7 @@ require_once dirname(__DIR__, 2) . '/models/Collection.php';
 
 $userId = requireAuth();
 $method = $_SERVER['REQUEST_METHOD'];
-$id     = (int) ($_GET['id'] ?? 0);
+$id = (int) ($_GET['id'] ?? 0);
 
 if (!$id) Response::error('Collection ID is required.');
 
@@ -16,10 +16,10 @@ if ($method === 'GET') {
     Response::success($collection);
 
 } elseif ($method === 'PUT') {
-    $body        = json_decode(file_get_contents('php://input'), true) ?? [];
-    $name        = trim($body['name']        ?? $collection['name']);
+    $body = json_decode(file_get_contents('php://input'), true) ?? [];
+    $name = trim($body['name'] ?? $collection['name']);
     $description = trim($body['description'] ?? $collection['description'] ?? '');
-    $visibility  = $body['visibility']       ?? $collection['visibility'];
+    $visibility = $body['visibility'] ?? $collection['visibility'];
 
     if (!$name) Response::error('Collection name is required.');
     if (!in_array($visibility, ['private', 'shared', 'public'])) $visibility = $collection['visibility'];

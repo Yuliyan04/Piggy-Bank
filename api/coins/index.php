@@ -20,15 +20,15 @@ if ($method === 'GET') {
     if (!Collection::findById($collectionId, $userId)) Response::notFound('Collection not found.');
 
     $data = [
-        'name'             => trim($_POST['name']              ?? ''),
-        'country'          => trim($_POST['country']           ?? ''),
-        'country_code'     => strtoupper(trim($_POST['country_code'] ?? '')),
-        'historical_period'=> trim($_POST['historical_period'] ?? ''),
-        'estimated_value'  => is_numeric($_POST['estimated_value'] ?? '') ? (float) $_POST['estimated_value'] : null,
-        'currency'         => trim($_POST['currency']          ?? 'USD'),
-        'condition_grade'  => $_POST['condition_grade']        ?: null,
-        'tags'             => trim($_POST['tags']              ?? ''),
-        'notes'            => trim($_POST['notes']             ?? ''),
+        'name' => trim($_POST['name'] ?? ''),
+        'country' => trim($_POST['country'] ?? ''),
+        'country_code' => strtoupper(trim($_POST['country_code'] ?? '')),
+        'historical_period' => trim($_POST['historical_period'] ?? ''),
+        'estimated_value' => is_numeric($_POST['estimated_value'] ?? '') ? (float) $_POST['estimated_value'] : null,
+        'currency' => trim($_POST['currency'] ?? 'USD'),
+        'condition_grade' => $_POST['condition_grade'] ?: null,
+        'tags' => trim($_POST['tags'] ?? ''),
+        'notes' => trim($_POST['notes'] ?? ''),
     ];
 
     $validGrades = ['Poor', 'Fair', 'Good', 'Fine', 'VF', 'EF', 'UNC'];
@@ -47,7 +47,7 @@ if ($method === 'GET') {
         Response::error($e->getMessage());
     }
 
-    $id   = Coin::create($collectionId, $data);
+    $id = Coin::create($collectionId, $data);
     $coin = Coin::findById($id, $userId);
     Response::success($coin, 201, 'Coin added');
 

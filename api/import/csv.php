@@ -7,10 +7,10 @@ require_once dirname(__DIR__, 2) . '/models/Coin.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') Response::methodNotAllowed();
 
 $userId = requireAuth();
-$body   = json_decode(file_get_contents('php://input'), true) ?? [];
+$body = json_decode(file_get_contents('php://input'), true) ?? [];
 
 $collectionId = (int) ($body['collection_id'] ?? 0);
-$rows         = $body['rows']                 ?? [];
+$rows = $body['rows'] ?? [];
 
 if (!$collectionId)              Response::error('collection_id is required.');
 if (!is_array($rows) || !$rows)  Response::error('No rows provided.');
@@ -25,21 +25,21 @@ $db = getDB();
 $db->beginTransaction();
 
 $inserted = 0;
-$errors   = [];
+$errors = [];
 
 foreach ($rows as $i => $row) {
     $rowNum = $i + 2;
 
     $data = [
-        'name'              => trim($row['name']              ?? ''),
-        'country'           => trim($row['country']           ?? ''),
-        'country_code'      => strtoupper(trim($row['country_code'] ?? '')),
+        'name' => trim($row['name'] ?? ''),
+        'country' => trim($row['country'] ?? ''),
+        'country_code' => strtoupper(trim($row['country_code'] ?? '')),
         'historical_period' => trim($row['historical_period'] ?? ''),
-        'estimated_value'   => is_numeric($row['estimated_value'] ?? '') ? (float) $row['estimated_value'] : null,
-        'currency'          => trim($row['currency']          ?? 'USD') ?: 'USD',
-        'condition_grade'   => in_array($row['condition_grade'] ?? '', $validGrades) ? $row['condition_grade'] : null,
-        'tags'              => trim($row['tags']              ?? ''),
-        'notes'             => trim($row['notes']             ?? ''),
+        'estimated_value' => is_numeric($row['estimated_value'] ?? '') ? (float) $row['estimated_value'] : null,
+        'currency' => trim($row['currency'] ?? 'USD') ?: 'USD',
+        'condition_grade' => in_array($row['condition_grade'] ?? '', $validGrades) ? $row['condition_grade'] : null,
+        'tags' => trim($row['tags'] ?? ''),
+        'notes' => trim($row['notes'] ?? ''),
     ];
 
     if (!$data['name'] && !$data['country']) {

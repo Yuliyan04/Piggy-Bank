@@ -4,9 +4,9 @@ require_once dirname(__DIR__, 2) . '/models/User.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') Response::methodNotAllowed();
 
-$body     = json_decode(file_get_contents('php://input'), true) ?? [];
-$email    = trim($body['email']    ?? '');
-$password =       $body['password'] ?? '';
+$body = json_decode(file_get_contents('php://input'), true) ?? [];
+$email = trim($body['email'] ?? '');
+$password = $body['password'] ?? '';
 $username = trim($body['username'] ?? '');
 
 if (!$email || !$password || !$username) {
@@ -26,7 +26,7 @@ if (User::emailExists($email)) {
 }
 
 $userId = User::create($email, $password, $username);
-$token  = JWT::encode(['user_id' => $userId]);
+$token = JWT::encode(['user_id' => $userId]);
 
 Response::success(
     ['token' => $token, 'user' => ['id' => $userId, 'email' => $email, 'username' => $username]],

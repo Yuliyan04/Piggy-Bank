@@ -33,7 +33,7 @@ registerRoute('/login', function loginPage() {
         e.preventDefault();
         clearErrors();
 
-        const email    = document.getElementById('email').value.trim();
+        const email = document.getElementById('email').value.trim();
         const password = document.getElementById('password').value;
 
         const emailErr = validators.email(email);

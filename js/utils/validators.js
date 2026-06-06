@@ -1,7 +1,3 @@
-/**
- * Form validation helpers.
- * Each function returns null on success or an error string on failure.
- */
 const validators = {
     required(value, fieldName = 'This field') {
         return value && String(value).trim() ? null : `${fieldName} is required.`;
@@ -38,7 +34,6 @@ const validators = {
         return null;
     },
 
-    /* Run a list of validator results and return the first error found */
     first(...results) {
         return results.find(r => r !== null) || null;
     },

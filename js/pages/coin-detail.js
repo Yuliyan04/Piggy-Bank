@@ -17,7 +17,7 @@ registerRoute('/coin', async function coinDetailPage() {
             api.get(`/coins/single.php?id=${coinId}`),
             api.get(`/listings/index.php?coin_id=${coinId}`).catch(() => null),
         ]);
-        coin     = coinRes.data;
+        coin = coinRes.data;
         listings = listingRes?.data?.listings || [];
     } catch (err) {
         toast.error(err.message);
@@ -29,9 +29,9 @@ registerRoute('/coin', async function coinDetailPage() {
 });
 
 function renderCoinDetailPage(coin, listings = []) {
-    const grade  = coin.condition_grade ? formatters.conditionLabel(coin.condition_grade) : null;
-    const tags   = formatters.tags(coin.tags);
-    const meta   = [coin.country, coin.historical_period].filter(Boolean).join(' - ');
+    const grade = coin.condition_grade ? formatters.conditionLabel(coin.condition_grade) : null;
+    const tags = formatters.tags(coin.tags);
+    const meta = [coin.country, coin.historical_period].filter(Boolean).join(' - ');
 
     const obverse = coin.obverse_image
         ? `<img src="/uploads/${coin.obverse_image}" alt="Obverse">`
@@ -41,10 +41,10 @@ function renderCoinDetailPage(coin, listings = []) {
         ? `<img src="/uploads/${coin.reverse_image}" alt="Reverse">`
         : `<div class="coin-face-placeholder large"><i class="fa-solid fa-circle-half-stroke"></i></div>`;
 
-    const typeLabels  = { sale: 'For Sale', trade: 'For Trade', wanted: 'Wanted' };
-    const usedTypes   = new Set(listings.map(l => l.type));
-    const allTypes    = ['sale', 'trade', 'wanted'];
-    const canAddMore  = usedTypes.size < allTypes.length;
+    const typeLabels = { sale: 'For Sale', trade: 'For Trade', wanted: 'Wanted' };
+    const usedTypes = new Set(listings.map(l => l.type));
+    const allTypes = ['sale', 'trade', 'wanted'];
+    const canAddMore = usedTypes.size < allTypes.length;
 
     const activePanels = listings.map(l => `
         <div class="listing-panel listing-active">
@@ -167,8 +167,8 @@ function renderCoinDetailPage(coin, listings = []) {
 }
 
 function openListingModal(coin, existingListings = []) {
-    const usedTypes    = new Set(existingListings.map(l => l.type));
-    const typeLabels   = { sale: 'For Sale', trade: 'For Trade', wanted: 'Wanted' };
+    const usedTypes = new Set(existingListings.map(l => l.type));
+    const typeLabels = { sale: 'For Sale', trade: 'For Trade', wanted: 'Wanted' };
     const availableOpts = ['sale', 'trade', 'wanted']
         .filter(t => !usedTypes.has(t))
         .map(t => `<option value="${t}">${typeLabels[t]}</option>`)
@@ -198,7 +198,7 @@ function openListingModal(coin, existingListings = []) {
         </div>`, {
         confirmLabel: 'List Coin',
         onConfirm: async () => {
-            const type  = document.getElementById('listing-type').value;
+            const type = document.getElementById('listing-type').value;
             const price = document.getElementById('listing-price').value;
             const notes = document.getElementById('listing-notes').value.trim();
             try {
@@ -219,9 +219,9 @@ function openListingModal(coin, existingListings = []) {
         },
     });
 
-    const listingTypeEl  = document.getElementById('listing-type');
-    const priceGroupEl   = document.getElementById('price-group');
-    const updatePrice    = () => { priceGroupEl.style.display = listingTypeEl.value === 'sale' ? '' : 'none'; };
+    const listingTypeEl = document.getElementById('listing-type');
+    const priceGroupEl = document.getElementById('price-group');
+    const updatePrice = () => { priceGroupEl.style.display = listingTypeEl.value === 'sale' ? '' : 'none'; };
     listingTypeEl.addEventListener('change', updatePrice);
     updatePrice();
 }

@@ -1,9 +1,3 @@
-/**
- * Client-side router using the History API.
- * Pages register themselves; the router calls the matching render function
- * and updates the navbar on every navigation.
- */
-
 const routes = {};
 
 function registerRoute(path, handler) {
@@ -49,7 +43,6 @@ function resolve() {
     window.scrollTo(0, 0);
 }
 
-/* Intercept all <a data-link> clicks for client-side navigation */
 document.addEventListener('click', e => {
     const link = e.target.closest('[data-link]');
     if (!link) return;

@@ -24,9 +24,9 @@ registerRoute('/dashboard', async function dashboardPage() {
 
 async function loadCollections() {
     try {
-        const res         = await api.get('/collections/index.php');
+        const res = await api.get('/collections/index.php');
         const collections = res.data;
-        const grid        = document.getElementById('collections-grid');
+        const grid = document.getElementById('collections-grid');
         if (!grid) return;
 
         const subtitle = document.getElementById('collections-subtitle');
@@ -53,9 +53,9 @@ function openCreateCollectionModal() {
     modal.open('New Collection', collectionFormHtml(), {
         confirmLabel: 'Create',
         onConfirm: async () => {
-            const name        = document.getElementById('col-name').value.trim();
+            const name = document.getElementById('col-name').value.trim();
             const description = document.getElementById('col-desc').value.trim();
-            const visibility  = document.getElementById('col-visibility').value;
+            const visibility = document.getElementById('col-visibility').value;
 
             if (!name) {
                 document.getElementById('col-name-error').textContent = 'Name is required.';
@@ -77,7 +77,7 @@ function openCreateCollectionModal() {
 async function openEditCollectionModal(id) {
     let collection;
     try {
-        const res  = await api.get(`/collections/single.php?id=${id}`);
+        const res = await api.get(`/collections/single.php?id=${id}`);
         collection = res.data;
     } catch (err) {
         toast.error(err.message);
@@ -87,9 +87,9 @@ async function openEditCollectionModal(id) {
     modal.open('Edit Collection', collectionFormHtml(collection), {
         confirmLabel: 'Save',
         onConfirm: async () => {
-            const name        = document.getElementById('col-name').value.trim();
+            const name = document.getElementById('col-name').value.trim();
             const description = document.getElementById('col-desc').value.trim();
-            const visibility  = document.getElementById('col-visibility').value;
+            const visibility = document.getElementById('col-visibility').value;
 
             if (!name) {
                 document.getElementById('col-name-error').textContent = 'Name is required.';

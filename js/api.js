@@ -1,7 +1,3 @@
-/**
- * Fetch wrapper that handles auth headers, JSON encoding, and error responses.
- * All API modules use this instead of calling fetch() directly.
- */
 const api = (() => {
     async function request(method, endpoint, data = null, isFormData = false) {
         const headers = {};
@@ -35,10 +31,10 @@ const api = (() => {
     }
 
     return {
-        get:    (endpoint)               => request('GET',    endpoint),
-        post:   (endpoint, data)         => request('POST',   endpoint, data),
-        put:    (endpoint, data)         => request('PUT',    endpoint, data),
-        delete: (endpoint)               => request('DELETE', endpoint),
-        upload: (endpoint, formData)     => request('POST',   endpoint, formData, true),
+        get: (endpoint) => request('GET', endpoint),
+        post: (endpoint, data) => request('POST', endpoint, data),
+        put: (endpoint, data) => request('PUT', endpoint, data),
+        delete: (endpoint) => request('DELETE', endpoint),
+        upload: (endpoint, formData) => request('POST', endpoint, formData, true),
     };
 })();

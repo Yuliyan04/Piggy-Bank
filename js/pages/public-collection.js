@@ -11,8 +11,8 @@ registerRoute('/public', async function publicCollectionPage() {
         </div>`;
 
     try {
-        const res        = await fetch(`/api/collections/public.php?token=${encodeURIComponent(token)}`);
-        const json       = await res.json();
+        const res = await fetch(`/api/collections/public.php?token=${encodeURIComponent(token)}`);
+        const json = await res.json();
         if (!json.success) throw new Error(json.message || 'Collection not found.');
         const { collection, coins } = json.data;
 

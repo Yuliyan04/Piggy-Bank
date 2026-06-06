@@ -1,8 +1,8 @@
 function renderCollectionCard(collection) {
     const visMap = {
         private: 'Private',
-        shared:  'Shared',
-        public:  'Public',
+        shared: 'Shared',
+        public: 'Public',
     };
 
     return `

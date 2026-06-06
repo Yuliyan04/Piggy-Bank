@@ -1,12 +1,4 @@
-/**
- * CSV utilities - no libraries, pure JS.
- * Handles quoted fields, escaped quotes (""), and \r\n line endings.
- */
 const csv = {
-    /**
-     * Parse a CSV string into { headers, rows }.
-     * rows is an array of objects keyed by header name.
-     */
     parse(text) {
         const normalized = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
         const lines = normalized.split('\n');
@@ -25,10 +17,9 @@ const csv = {
         return { headers, rows };
     },
 
-    /** Parse one CSV row, respecting quoted fields. */
     _parseRow(line) {
         const result = [];
-        let current  = '';
+        let current = '';
         let inQuotes = false;
 
         for (let i = 0; i < line.length; i++) {
@@ -47,11 +38,6 @@ const csv = {
         return result;
     },
 
-    /**
-     * Apply a column mapping to an array of row objects.
-     * mapping = { csvColumnName: coinFieldName, ... }
-     * Returns array of coin data objects (ignoring columns mapped to '').
-     */
     applyMapping(rows, mapping) {
         return rows.map(row => {
             const coin = {};
@@ -62,10 +48,6 @@ const csv = {
         });
     },
 
-    /**
-     * Auto-detect mapping by matching CSV header names to known coin fields.
-     * Returns a mapping object { csvColumn: coinField }.
-     */
     autoMap(headers) {
         const knownFields = [
             'name', 'country', 'country_code', 'historical_period',

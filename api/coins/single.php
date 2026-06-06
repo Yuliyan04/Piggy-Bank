@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/utils/Upload.php';
 
 $userId = requireAuth();
 $method = $_SERVER['REQUEST_METHOD'];
-$id     = (int) ($_GET['id'] ?? 0);
+$id = (int) ($_GET['id'] ?? 0);
 
 if (!$id) Response::error('Coin ID is required.');
 
@@ -17,19 +17,18 @@ if ($method === 'GET') {
     Response::success($coin);
 
 } elseif ($method === 'POST') {
-    /* PUT via POST because HTML forms cannot send PUT + multipart */
     $data = [
-        'name'             => trim($_POST['name']              ?? $coin['name']),
-        'country'          => trim($_POST['country']           ?? $coin['country']),
-        'country_code'     => strtoupper(trim($_POST['country_code'] ?? $coin['country_code'])),
-        'historical_period'=> trim($_POST['historical_period'] ?? $coin['historical_period']),
-        'estimated_value'  => is_numeric($_POST['estimated_value'] ?? '') ? (float) $_POST['estimated_value'] : $coin['estimated_value'],
-        'currency'         => trim($_POST['currency']          ?? $coin['currency']),
-        'condition_grade'  => $_POST['condition_grade']        ?: $coin['condition_grade'],
-        'tags'             => trim($_POST['tags']              ?? $coin['tags']),
-        'notes'            => trim($_POST['notes']             ?? $coin['notes']),
-        'obverse_image'    => $coin['obverse_image'],
-        'reverse_image'    => $coin['reverse_image'],
+        'name' => trim($_POST['name'] ?? $coin['name']),
+        'country' => trim($_POST['country'] ?? $coin['country']),
+        'country_code' => strtoupper(trim($_POST['country_code'] ?? $coin['country_code'])),
+        'historical_period' => trim($_POST['historical_period'] ?? $coin['historical_period']),
+        'estimated_value' => is_numeric($_POST['estimated_value'] ?? '') ? (float) $_POST['estimated_value'] : $coin['estimated_value'],
+        'currency' => trim($_POST['currency'] ?? $coin['currency']),
+        'condition_grade' => $_POST['condition_grade'] ?: $coin['condition_grade'],
+        'tags' => trim($_POST['tags'] ?? $coin['tags']),
+        'notes' => trim($_POST['notes'] ?? $coin['notes']),
+        'obverse_image' => $coin['obverse_image'],
+        'reverse_image' => $coin['reverse_image'],
     ];
 
     try {

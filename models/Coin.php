@@ -34,17 +34,17 @@ class Coin {
         ');
         $stmt->execute([
             $collectionId,
-            $data['name']             ?? null,
-            $data['country']          ?? null,
-            $data['country_code']     ?? null,
+            $data['name'] ?? null,
+            $data['country'] ?? null,
+            $data['country_code'] ?? null,
             $data['historical_period'] ?? null,
-            $data['estimated_value']  ?? null,
-            $data['currency']         ?? 'USD',
-            $data['condition_grade']  ?? null,
-            $data['obverse_image']    ?? null,
-            $data['reverse_image']    ?? null,
-            $data['tags']             ?? null,
-            $data['notes']            ?? null,
+            $data['estimated_value'] ?? null,
+            $data['currency'] ?? 'USD',
+            $data['condition_grade'] ?? null,
+            $data['obverse_image'] ?? null,
+            $data['reverse_image'] ?? null,
+            $data['tags'] ?? null,
+            $data['notes'] ?? null,
         ]);
         return (int) getDB()->lastInsertId();
     }

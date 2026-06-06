@@ -1,7 +1,3 @@
-/* ============================================================
-   Coin Card - CSS-only flip animation
-   ============================================================ */
-
 .coin-card-wrapper {
     perspective: 1000px;
     width: 180px;
@@ -52,7 +48,6 @@
     transform: rotateY(180deg);
 }
 
-/* Coin card info strip below the coin */
 .coin-card-info {
     margin-top: 0.75rem;
     text-align: center;
@@ -81,7 +76,6 @@
     margin-top: 0.2rem;
 }
 
-/* Placeholder when no image is uploaded */
 .coin-face-placeholder {
     width: 100%;
     height: 100%;

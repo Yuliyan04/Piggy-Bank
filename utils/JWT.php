@@ -1,8 +1,4 @@
 <?php
-/**
- * Minimal JWT implementation using HMAC-SHA256.
- * No external libraries - only PHP built-ins.
- */
 class JWT {
     private static function base64UrlEncode(string $data): string {
         return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
@@ -17,7 +13,7 @@ class JWT {
         $header = self::base64UrlEncode(json_encode(['alg' => 'HS256', 'typ' => 'JWT']));
         $payload['iat'] = time();
         $payload['exp'] = time() + JWT_EXPIRES_IN;
-        $body      = self::base64UrlEncode(json_encode($payload));
+        $body = self::base64UrlEncode(json_encode($payload));
         $signature = self::base64UrlEncode(hash_hmac('sha256', "$header.$body", JWT_SECRET, true));
         return "$header.$body.$signature";
     }

@@ -3,7 +3,7 @@ class Collection {
     public static function findByUser(int $userId): array {
         $stmt = getDB()->prepare('
             SELECT c.*,
-                   COUNT(coins.id)                         AS coin_count,
+                   COUNT(coins.id) AS coin_count,
                    COALESCE(SUM(coins.estimated_value), 0) AS total_value
             FROM collections c
             LEFT JOIN coins ON coins.collection_id = c.id
@@ -18,7 +18,7 @@ class Collection {
     public static function findById(int $id, int $userId): ?array {
         $stmt = getDB()->prepare('
             SELECT c.*,
-                   COUNT(coins.id)                         AS coin_count,
+                   COUNT(coins.id) AS coin_count,
                    COALESCE(SUM(coins.estimated_value), 0) AS total_value
             FROM collections c
             LEFT JOIN coins ON coins.collection_id = c.id
@@ -33,9 +33,9 @@ class Collection {
     public static function findByToken(string $token): ?array {
         $stmt = getDB()->prepare('
             SELECT c.*,
-                   COUNT(coins.id)                         AS coin_count,
+                   COUNT(coins.id) AS coin_count,
                    COALESCE(SUM(coins.estimated_value), 0) AS total_value,
-                   users.username                          AS owner_username
+                   users.username AS owner_username
             FROM collections c
             LEFT JOIN coins ON coins.collection_id = c.id
             JOIN users ON users.id = c.user_id
@@ -51,7 +51,7 @@ class Collection {
     public static function findPublicByUser(int $userId): array {
         $stmt = getDB()->prepare('
             SELECT c.*,
-                   COUNT(coins.id)                         AS coin_count,
+                   COUNT(coins.id) AS coin_count,
                    COALESCE(SUM(coins.estimated_value), 0) AS total_value
             FROM collections c
             LEFT JOIN coins ON coins.collection_id = c.id
@@ -65,7 +65,7 @@ class Collection {
 
     public static function create(int $userId, string $name, string $description, string $visibility): int {
         $token = $visibility === 'shared' ? bin2hex(random_bytes(16)) : null;
-        $stmt  = getDB()->prepare(
+        $stmt = getDB()->prepare(
             'INSERT INTO collections (user_id, name, description, visibility, share_token) VALUES (?, ?, ?, ?, ?)'
         );
         $stmt->execute([$userId, $name, $description, $visibility, $token]);

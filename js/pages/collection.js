@@ -1,22 +1,20 @@
-/* Module state - reset on each page navigation */
 let _collection = null;
-let _allCoins   = [];
-let _filters    = { search: '', country: '', period: '', condition: '' };
-let _page       = 1;
-const _perPage  = 12;
+let _allCoins = [];
+let _filters = { search: '', country: '', period: '', condition: '' };
+let _page = 1;
+const _perPage = 12;
 
 registerRoute('/collection', async function collectionPage() {
     if (!requireAuth()) return;
 
-    const params       = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(window.location.search);
     const collectionId = parseInt(params.get('id'));
     if (!collectionId) { navigate('/dashboard'); return; }
 
-    /* Read any filters already in the URL */
     _filters = {
-        search:    params.get('search')    || '',
-        country:   params.get('country')   || '',
-        period:    params.get('period')    || '',
+        search: params.get('search') || '',
+        country: params.get('country') || '',
+        period: params.get('period') || '',
         condition: params.get('condition') || '',
     };
     _page = parseInt(params.get('page') || '1') || 1;
@@ -36,7 +34,7 @@ registerRoute('/collection', async function collectionPage() {
             api.get(`/coins/index.php?collection_id=${collectionId}`),
         ]);
         _collection = colRes.data;
-        _allCoins   = coinsRes.data;
+        _allCoins = coinsRes.data;
         renderCollectionPage();
     } catch (err) {
         toast.error(err.message);
@@ -44,9 +42,6 @@ registerRoute('/collection', async function collectionPage() {
     }
 });
 
-/* ============================================================
-   Page rendering
-   ============================================================ */
 function renderCollectionPage() {
     const c = _collection;
 
@@ -100,9 +95,6 @@ function renderCollectionPage() {
     filterAndRender();
 }
 
-/* ============================================================
-   Filter bar
-   ============================================================ */
 function renderFilterBar() {
     const hasFilters = _filters.search || _filters.country || _filters.period || _filters.condition;
 
@@ -136,21 +128,21 @@ function bindFilterEvents() {
         filterAndRender(); syncFiltersToURL();
     });
 
-    const typeSelect  = document.getElementById('filter-type-select');
+    const typeSelect = document.getElementById('filter-type-select');
     const valueSelect = document.getElementById('filter-value-select');
-    const addBtn      = document.getElementById('add-filter-btn');
+    const addBtn = document.getElementById('add-filter-btn');
 
     typeSelect?.addEventListener('change', () => {
         const type = typeSelect.value;
         valueSelect.innerHTML = '<option value="">Select value...</option>';
-        valueSelect.disabled  = !type;
-        addBtn.disabled       = true;
+        valueSelect.disabled = !type;
+        addBtn.disabled = true;
 
         if (!type) return;
 
-        const countries       = uniqueValues(_allCoins, 'country');
-        const periods         = uniqueValues(_allCoins, 'historical_period');
-        const conditions      = uniqueValues(_allCoins, 'condition_grade');
+        const countries = uniqueValues(_allCoins, 'country');
+        const periods = uniqueValues(_allCoins, 'historical_period');
+        const conditions = uniqueValues(_allCoins, 'condition_grade');
         const hasUnknownPeriod = _allCoins.some(c => !c.historical_period);
 
         let options = [];
@@ -170,7 +162,6 @@ function bindFilterEvents() {
             valueSelect.appendChild(opt);
         }
 
-        /* Pre-select current active filter for this type */
         const current = _filters[type];
         if (current) valueSelect.value = current;
     });
@@ -180,17 +171,16 @@ function bindFilterEvents() {
     });
 
     addBtn?.addEventListener('click', () => {
-        const type  = typeSelect.value;
+        const type = typeSelect.value;
         const value = valueSelect.value;
         if (!type || !value) return;
         _filters[type] = value;
         _page = 1;
         filterAndRender(); syncFiltersToURL();
-        /* Reset selectors */
-        typeSelect.value  = '';
+        typeSelect.value = '';
         valueSelect.innerHTML = '<option value="">Select value...</option>';
-        valueSelect.disabled  = true;
-        addBtn.disabled       = true;
+        valueSelect.disabled = true;
+        addBtn.disabled = true;
     });
 
     document.getElementById('clear-all-filters')?.addEventListener('click', () => {
@@ -201,9 +191,6 @@ function bindFilterEvents() {
     });
 }
 
-/* ============================================================
-   Filtering logic
-   ============================================================ */
 function filterAndRender() {
     const filtered = applyFilters(_allCoins, _filters);
 
@@ -214,7 +201,7 @@ function filterAndRender() {
 
     const subtitle = document.getElementById('coin-count-subtitle');
     if (subtitle) {
-        const total   = _allCoins.length;
+        const total = _allCoins.length;
         const showing = filtered.length;
         subtitle.textContent = hasFilters
             ? `Showing ${showing} of ${total} coin${total !== 1 ? 's' : ''}`
@@ -252,9 +239,9 @@ function filterAndRender() {
     }
 
     const totalPages = Math.ceil(filtered.length / _perPage);
-    _page            = Math.min(Math.max(1, _page), totalPages);
-    const start      = (_page - 1) * _perPage;
-    grid.innerHTML   = filtered.slice(start, start + _perPage).map(renderCoinCard).join('');
+    _page = Math.min(Math.max(1, _page), totalPages);
+    const start = (_page - 1) * _perPage;
+    grid.innerHTML = filtered.slice(start, start + _perPage).map(renderCoinCard).join('');
     renderPagination(totalPages);
 }
 
@@ -279,7 +266,7 @@ function renderPagination(totalPages) {
 function applyFilters(coins, { search, country, period, condition }) {
     return coins.filter(coin => {
         if (search) {
-            const q   = search.toLowerCase();
+            const q = search.toLowerCase();
             const hay = [coin.name, coin.country, coin.historical_period, coin.tags, coin.notes]
                 .filter(Boolean).join(' ').toLowerCase();
             if (!hay.includes(q)) return false;
@@ -299,9 +286,9 @@ function renderActiveChips() {
     if (!container) return;
 
     const chips = [];
-    if (_filters.search)    chips.push(chip(`"${_filters.search}"`, 'search'));
-    if (_filters.country)   chips.push(chip(_filters.country, 'country'));
-    if (_filters.period)    chips.push(chip(_filters.period === '__unknown__' ? 'Unknown period' : _filters.period, 'period'));
+    if (_filters.search) chips.push(chip(`"${_filters.search}"`, 'search'));
+    if (_filters.country) chips.push(chip(_filters.country, 'country'));
+    if (_filters.period) chips.push(chip(_filters.period === '__unknown__' ? 'Unknown period' : _filters.period, 'period'));
     if (_filters.condition) chips.push(chip(_filters.condition, 'condition'));
 
     container.innerHTML = chips.join('');
@@ -336,17 +323,14 @@ function uniqueValues(coins, field) {
 
 function syncFiltersToURL() {
     const params = new URLSearchParams({ id: _collection.id });
-    if (_filters.search)    params.set('search',    _filters.search);
-    if (_filters.country)   params.set('country',   _filters.country);
-    if (_filters.period)    params.set('period',     _filters.period);
-    if (_filters.condition) params.set('condition',  _filters.condition);
-    if (_page > 1)          params.set('page',       _page);
+    if (_filters.search) params.set('search', _filters.search);
+    if (_filters.country) params.set('country', _filters.country);
+    if (_filters.period) params.set('period', _filters.period);
+    if (_filters.condition) params.set('condition', _filters.condition);
+    if (_page > 1) params.set('page', _page);
     history.replaceState({}, '', `/collection?${params}`);
 }
 
-/* ============================================================
-   Reload after coin add/edit/delete
-   ============================================================ */
 async function reloadCoins(collectionId) {
     try {
         const [colRes, coinsRes] = await Promise.all([
@@ -354,16 +338,13 @@ async function reloadCoins(collectionId) {
             api.get(`/coins/index.php?collection_id=${collectionId}`),
         ]);
         _collection = colRes.data;
-        _allCoins   = coinsRes.data;
+        _allCoins = coinsRes.data;
         renderCollectionPage();
     } catch (err) {
         toast.error(err.message);
     }
 }
 
-/* ============================================================
-   Coin form modal (carried over from PR 4)
-   ============================================================ */
 function openCoinModal(collectionId, coin = null, onAfterSave = null) {
     const isEdit = !!coin;
 
@@ -373,14 +354,14 @@ function openCoinModal(collectionId, coin = null, onAfterSave = null) {
             const fd = new FormData(document.getElementById('coin-form'));
             if (!isEdit) fd.append('collection_id', collectionId);
 
-            const name      = fd.get('name')?.trim();
-            const country   = fd.get('country')?.trim();
+            const name = fd.get('name')?.trim();
+            const country = fd.get('country')?.trim();
             const condition = fd.get('condition_grade')?.trim();
-            const errEl     = document.getElementById('coin-form-error');
+            const errEl = document.getElementById('coin-form-error');
             if (!name || !country || !condition) {
                 const missing = [];
-                if (!name)      missing.push('coin name');
-                if (!country)   missing.push('country');
+                if (!name) missing.push('coin name');
+                if (!country) missing.push('country');
                 if (!condition) missing.push('condition');
                 if (errEl) { errEl.textContent = `Required: ${missing.join(', ')}.`; errEl.classList.remove('hidden'); }
                 return;
@@ -412,7 +393,7 @@ function openCoinModal(collectionId, coin = null, onAfterSave = null) {
 
 function setupGradeSelector() {
     const selector = document.getElementById('grade-selector');
-    const hidden   = document.getElementById('coin-grade');
+    const hidden = document.getElementById('coin-grade');
     if (!selector || !hidden) return;
     selector.addEventListener('click', e => {
         const btn = e.target.closest('.grade-btn');
@@ -428,11 +409,11 @@ function setupGradeSelector() {
 }
 
 function coinFormHtml(coin = null) {
-    const c          = coin || {};
-    const grades     = ['Poor', 'Fair', 'Good', 'Fine', 'VF', 'EF', 'UNC'];
+    const c = coin || {};
+    const grades = ['Poor', 'Fair', 'Good', 'Fine', 'VF', 'EF', 'UNC'];
     const currencies = ['USD', 'EUR', 'BGN', 'GBP', 'JPY'];
 
-    const gradeButtons    = grades.map(g =>
+    const gradeButtons = grades.map(g =>
         `<button type="button" class="grade-btn${c.condition_grade === g ? ' selected' : ''}" data-grade="${g}">${g}</button>`
     ).join('');
     const currencyOptions = currencies.map(cur =>
@@ -547,9 +528,6 @@ function setupImagePreview(inputId, previewId) {
     });
 }
 
-/* ============================================================
-   CSV Export
-   ============================================================ */
 async function exportCSV(collectionId, collectionName) {
     try {
         const response = await fetch(`/api/export/csv.php?collection_id=${collectionId}`, {
@@ -562,12 +540,12 @@ async function exportCSV(collectionId, collectionName) {
             return;
         }
 
-        const blob     = await response.blob();
-        const url      = URL.createObjectURL(blob);
-        const a        = document.createElement('a');
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
         const filename = collectionName.replace(/[^a-z0-9_-]/gi, '_') + '_export.csv';
-        a.href         = url;
-        a.download     = filename;
+        a.href = url;
+        a.download = filename;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -578,22 +556,17 @@ async function exportCSV(collectionId, collectionName) {
     }
 }
 
-/* ============================================================
-   CSV Import - two-step modal
-   Step 1: file select
-   Step 2: preview + column mapping -> submit
-   ============================================================ */
 const COIN_FIELD_OPTIONS = [
-    { value: '',                  label: '— Ignore —' },
-    { value: 'name',              label: 'Name' },
-    { value: 'country',           label: 'Country' },
-    { value: 'country_code',      label: 'ISO Code' },
+    { value: '', label: '— Ignore —' },
+    { value: 'name', label: 'Name' },
+    { value: 'country', label: 'Country' },
+    { value: 'country_code', label: 'ISO Code' },
     { value: 'historical_period', label: 'Historical Period' },
-    { value: 'estimated_value',   label: 'Estimated Value' },
-    { value: 'currency',          label: 'Currency' },
-    { value: 'condition_grade',   label: 'Condition Grade' },
-    { value: 'tags',              label: 'Tags' },
-    { value: 'notes',             label: 'Notes' },
+    { value: 'estimated_value', label: 'Estimated Value' },
+    { value: 'currency', label: 'Currency' },
+    { value: 'condition_grade', label: 'Condition Grade' },
+    { value: 'tags', label: 'Tags' },
+    { value: 'notes', label: 'Notes' },
 ];
 
 function openImportModal(collectionId) {
@@ -647,9 +620,8 @@ function showImportStep2(collectionId, csvText) {
     }
 
     const autoMapping = csv.autoMap(headers);
-    const preview     = rows.slice(0, 5);
+    const preview = rows.slice(0, 5);
 
-    /* Rebuild modal body content in place */
     const modalBody = document.querySelector('.modal-body');
     if (!modalBody) return;
 
@@ -693,7 +665,6 @@ function showImportStep2(collectionId, csvText) {
         </div>
         <span class="form-error hidden" id="import-error"></span>`;
 
-    /* Replace the confirm button action */
     const confirmBtn = document.getElementById('modal-confirm-btn');
     if (confirmBtn) {
         confirmBtn.textContent = `Import ${rows.length} rows`;
@@ -704,8 +675,8 @@ function showImportStep2(collectionId, csvText) {
 }
 
 async function submitImport(collectionId, rows) {
-    const selects  = document.querySelectorAll('.col-map-select');
-    const mapping  = {};
+    const selects = document.querySelectorAll('.col-map-select');
+    const mapping = {};
     selects.forEach(s => { mapping[s.dataset.col] = s.value; });
 
     const mapped = csv.applyMapping(rows, mapping);

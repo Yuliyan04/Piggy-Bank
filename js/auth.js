@@ -1,6 +1,6 @@
 const auth = {
-    getToken()   { return localStorage.getItem('cc_token'); },
-    getUser()    { return JSON.parse(localStorage.getItem('cc_user') || 'null'); },
+    getToken() { return localStorage.getItem('cc_token'); },
+    getUser() { return JSON.parse(localStorage.getItem('cc_user') || 'null'); },
     isLoggedIn() { return !!this.getToken(); },
 
     _save(token, user) {
