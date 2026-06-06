@@ -84,6 +84,54 @@
 }
 
 /* ============================================================
+   Country picker
+   ============================================================ */
+.country-picker {
+    position: relative;
+}
+
+.country-dropdown {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    z-index: 9999;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    max-height: 200px;
+    overflow-y: auto;
+    list-style: none;
+    padding: 0.25rem 0;
+    margin: 0;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.country-dropdown.hidden { display: none; }
+
+.country-dropdown li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.45rem 0.75rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    gap: 0.5rem;
+}
+
+.country-dropdown li:hover,
+.country-dropdown li.highlighted {
+    background: var(--color-surface-2);
+}
+
+.country-dropdown-code {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    flex-shrink: 0;
+}
+
+/* ============================================================
    Filter bar
    ============================================================ */
 .filter-bar {

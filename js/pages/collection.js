@@ -368,6 +368,7 @@ function openCoinModal(collectionId, coin = null, onAfterSave = null) {
     setupImagePreview('obverse_image', 'obverse-preview');
     setupImagePreview('reverse_image', 'reverse-preview');
     setupGradeSelector();
+    setupCountryPicker();
 }
 
 function setupGradeSelector() {
@@ -430,8 +431,12 @@ function coinFormHtml(coin = null) {
             <div class="form-row">
                 <div class="form-group">
                     <label for="coin-country">Country</label>
-                    <input type="text" id="coin-country" name="country" placeholder="e.g. Bulgaria"
-                        value="${escapeHtml(c.country || '')}">
+                    <div class="country-picker">
+                        <input type="text" id="coin-country" name="country"
+                            placeholder="Search country..." autocomplete="off"
+                            value="${escapeHtml(c.country || '')}">
+                        <ul class="country-dropdown hidden" id="country-dropdown"></ul>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label for="coin-code">ISO Code <span class="form-hint">(2 letters)</span></label>

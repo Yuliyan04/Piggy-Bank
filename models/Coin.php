@@ -61,7 +61,7 @@ class Coin {
 
         foreach ($allowed as $field) {
             if (array_key_exists($field, $data)) {
-                $fields[] = "$field = ?";
+                $fields[] = "coins.$field = ?";
                 $params[] = $data[$field];
             }
         }
