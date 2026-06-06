@@ -63,8 +63,8 @@
 
 | Username | Email | Password |
 |----------|-------|----------|
-| ypalov | test@test.ts | *(ask the project author)* |
-| july | test2@test.ts | *(ask the project author)* |
+| ypalov | test@test.ts | 123456 |
+| july | test2@test.ts | 123456 |
 
 ---
 
