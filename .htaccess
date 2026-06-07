@@ -2,6 +2,9 @@ Options -Indexes
 
 RewriteEngine On
 
+RewriteCond %{HTTP:Authorization} .
+RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
 # Serve existing files and directories directly (CSS, JS, images, PHP)
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
