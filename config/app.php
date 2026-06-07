@@ -1,4 +1,7 @@
 <?php
+define('BASE_PATH', 'auto');
+define('OFFLINE_MODE', false);
+
 define('JWT_SECRET', 'CHANGE_THIS_TO_A_LONG_RANDOM_SECRET_STRING');
 define('JWT_EXPIRES_IN', 60 * 60 * 24 * 7);
 

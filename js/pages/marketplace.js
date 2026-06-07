@@ -171,7 +171,7 @@ function renderListingCard(l) {
     const typeLabels = { sale: 'For Sale', trade: 'For Trade', wanted: 'Wanted' };
     const typeColors = { sale: 'badge-success', trade: 'badge-gold', wanted: 'badge-danger' };
     const img = l.coin_obverse
-        ? `<img src="/uploads/${l.coin_obverse}" alt="${escapeHtml(l.coin_name || '')}" loading="lazy">`
+        ? `<img src="${uploadUrl(l.coin_obverse)}" alt="${escapeHtml(l.coin_name || '')}" loading="lazy">`
         : `<div class="listing-img-placeholder">&#9711;</div>`;
 
     const meta = [l.coin_country, l.coin_period].filter(Boolean).join(' - ');

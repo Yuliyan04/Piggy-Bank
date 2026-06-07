@@ -11,7 +11,7 @@ registerRoute('/public', async function publicCollectionPage() {
         </div>`;
 
     try {
-        const res = await fetch(`/api/collections/public.php?token=${encodeURIComponent(token)}`);
+        const res = await fetch(apiUrl(`/collections/public.php?token=${encodeURIComponent(token)}`));
         const json = await res.json();
         if (!json.success) throw new Error(json.message || 'Collection not found.');
         const { collection, coins } = json.data;
@@ -52,10 +52,10 @@ registerRoute('/public', async function publicCollectionPage() {
 
 function renderPublicCoinCard(coin) {
     const obverse = coin.obverse_image
-        ? `<img src="/uploads/${coin.obverse_image}" alt="Obverse" loading="lazy">`
+        ? `<img src="${uploadUrl(coin.obverse_image)}" alt="Obverse" loading="lazy">`
         : `<div class="coin-face-placeholder"><i class="fa-regular fa-circle"></i></div>`;
     const reverse = coin.reverse_image
-        ? `<img src="/uploads/${coin.reverse_image}" alt="Reverse" loading="lazy">`
+        ? `<img src="${uploadUrl(coin.reverse_image)}" alt="Reverse" loading="lazy">`
         : `<div class="coin-face-placeholder"><i class="fa-solid fa-circle-half-stroke"></i></div>`;
     const meta = [coin.country, coin.historical_period].filter(Boolean).join(' - ');
 

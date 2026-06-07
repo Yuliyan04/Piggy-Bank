@@ -44,20 +44,33 @@
 
 **Prerequisites**
 - XAMPP installed with **Apache** and **MySQL / MariaDB** started
-- PHP 8.2 or newer available on your PATH
+- PHP 8.2 or newer
 
-**Steps**
-1. Import the database schema and demo data:
-   - Open phpMyAdmin at `http://localhost/phpmyadmin`
-   - Create a database named `coin_collector`
-   - Import `db/schema.sql`
-   - Import `db/seed.sql` (loads demo accounts, collections, and coins)
-2. Open a terminal in the project root and run:
+**Database (both run options need this)**
+1. Open phpMyAdmin at `http://localhost/phpmyadmin`
+2. Create a database named `coin_collector`
+3. Import `db/schema.sql`
+4. Import `db/seed.sql` (loads demo accounts, collections, and coins)
+
+**Option A - XAMPP subfolder (recommended for the demo)**
+
+Put the project inside Apache's web root in any sub-folder, for example:
+`C:\xampp\htdocs\w26\piggybank`
+
+Then open it in the browser at the matching URL:
+`http://localhost/w26/piggybank/`
+
+No path configuration is needed - the app detects its own sub-folder automatically
+(see [Configuration](#configuration) to override it).
+
+**Option B - PHP built-in server (root, no Apache)**
+
+1. Open a terminal in the project root and run:
    ```
    php -S localhost:8000 router.php
    ```
-3. Open your browser at `http://localhost:8000`
-4. To stop the server press **Ctrl + C**
+2. Open your browser at `http://localhost:8000`
+3. To stop the server press **Ctrl + C**
 
 **Demo credentials**
 
@@ -68,20 +81,45 @@
 
 ---
 
+## Configuration
+
+All settings live in one file: **`config/app.php`**.
+
+| Setting | Default | Meaning |
+|---------|---------|---------|
+| `BASE_PATH` | `'auto'` | The URL sub-folder the app runs under. `'auto'` detects it automatically. Set a fixed value like `'/w26/piggybank'` to override, or `''` for the domain root. |
+| `OFFLINE_MODE` | `false` | When `true`, the world map skips the online tile layer (country background) and only draws the coin bubbles, so the app works with no internet. |
+| `JWT_SECRET` | placeholder | Secret used to sign login tokens. Change it to any long random string. |
+| `MAX_IMAGE_SIZE` | 5 MB | Maximum upload size per coin image. |
+
+**How the path setting reaches the frontend:** `config.js.php` reads `config/app.php`
+and emits a small `window.APP_CONFIG` object that the JavaScript reads on load
+(`js/config.js`). Every API call, link, and image URL is built relative to `BASE_PATH`,
+so the same code works at the domain root or in any sub-folder.
+
+**Offline use:** all third-party libraries (Font Awesome, Leaflet) are bundled locally
+under `vendor/`, so nothing is fetched from the internet except the world-map tiles.
+If there is no internet during the demo, set `OFFLINE_MODE` to `true` and the map still
+shows your coins on a plain background.
+
+---
+
 ## Folder Overview
 
 ```
 Piggy Bank/
 ├── index.html          # SPA shell - loaded once, JS handles routing
+├── config.js.php       # Bridges config/app.php settings to the frontend
 ├── css/                # All stylesheets
 ├── js/                 # All client-side JavaScript
+├── vendor/             # Bundled Font Awesome and Leaflet (for offline use)
 ├── api/                # PHP REST API endpoints
 ├── config/             # Database connection and app constants
 ├── models/             # PHP model classes for DB queries
 ├── middleware/         # JWT auth guard
 ├── utils/              # PHP helper classes
 ├── uploads/            # Uploaded coin images (not committed to git)
-├── db/                 # SQL schema
+├── db/                 # SQL schema and demo seed
 └── .htaccess           # URL rewriting for clean API routes
 ```
 
@@ -93,6 +131,7 @@ Piggy Bank/
 Piggy Bank/
 │
 ├── index.html                      # Entry point - SPA shell
+├── config.js.php                   # Emits window.APP_CONFIG (base path, offline flag)
 │
 ├── css/
 │   ├── main.css                    # CSS variables, reset, typography, layout
@@ -106,6 +145,7 @@ Piggy Bank/
 │   └── marketplace.css
 │
 ├── js/
+│   ├── config.js                   # Reads APP_CONFIG, builds base-aware URLs/links
 │   ├── app.js                      # Router - maps URL paths to page functions
 │   ├── api.js                      # fetch() wrapper with auth header and error handling
 │   ├── auth.js                     # login(), register(), logout(), getToken()
@@ -136,6 +176,10 @@ Piggy Bank/
 │       ├── csv.js                  # FileReader and CSV row/column parsing
 │       ├── charts.js               # Canvas-based bar and horizontal bar charts
 │       └── countries.js            # Country list and searchable country picker
+│
+├── vendor/                         # Bundled libraries (no internet needed)
+│   ├── fontawesome/                # Icon font CSS and webfonts
+│   └── leaflet/                    # Map library CSS, JS and images
 │
 ├── api/
 │   ├── auth/

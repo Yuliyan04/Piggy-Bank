@@ -10,7 +10,7 @@ registerRoute('/global-stats', async function globalStatsPage() {
         </div>`;
 
     try {
-        const res = await fetch('/api/stats/global.php').then(r => r.json());
+        const res = await fetch(apiUrl('/stats/global.php')).then(r => r.json());
         if (!res.success) throw new Error(res.message);
         renderGlobalStats(res.data);
     } catch (err) {

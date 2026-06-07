@@ -46,6 +46,14 @@
     width: 100%;
 }
 
+#map-container.map-offline {
+    background: #0d1520;
+}
+
+#map-container.map-offline .leaflet-tile-pane {
+    display: none;
+}
+
 .leaflet-tooltip {
     background: var(--color-surface);
     border: 1px solid var(--color-primary);

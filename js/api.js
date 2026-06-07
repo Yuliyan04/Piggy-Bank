@@ -14,7 +14,7 @@ const api = (() => {
             options.body = isFormData ? data : JSON.stringify(data);
         }
 
-        const response = await fetch(`/api${endpoint}`, options);
+        const response = await fetch(apiUrl(endpoint), options);
 
         let json;
         try {

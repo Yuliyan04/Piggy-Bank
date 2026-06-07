@@ -97,11 +97,15 @@ function renderMapPage() {
 
     _leafletMap = L.map('map-container', { zoomControl: true }).setView([20, 10], 2);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; <a href="https://openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
-        subdomains: 'abcd',
-        maxZoom: 19,
-    }).addTo(_leafletMap);
+    if (!OFFLINE_MODE) {
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
+            subdomains: 'abcd',
+            maxZoom: 19,
+        }).addTo(_leafletMap);
+    } else {
+        document.getElementById('map-container').classList.add('map-offline');
+    }
 
     _markerLayer = L.layerGroup().addTo(_leafletMap);
 
@@ -126,7 +130,7 @@ async function loadAndDraw() {
 
     try {
         if (_mapMode === 'global') {
-            const res = await fetch('/api/stats/global.php').then(r => r.json());
+            const res = await fetch(apiUrl('/stats/global.php')).then(r => r.json());
             mapData = res.data?.map_data || [];
             subtitle = `${res.data?.total_coins || 0} public coins from ${res.data?.total_collectors || 0} collectors`;
         } else if (_selectedColId) {

@@ -1,6 +1,6 @@
 function updateNavbar() {
     const user = auth.getUser();
-    const path = window.location.pathname;
+    const path = stripBase(window.location.pathname);
 
     const navLink = (href, label) => `
         <a href="${href}" data-link class="nav-link${path === href ? ' active' : ''}">${label}</a>`;

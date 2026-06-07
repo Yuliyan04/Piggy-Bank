@@ -71,7 +71,7 @@ function renderCollectionPage() {
             ${c.visibility === 'shared' && c.share_token ? `
             <div class="share-bar">
                 <span>Shareable link:</span>
-                <span class="share-bar-url" id="share-url">${window.location.origin}/public?token=${c.share_token}</span>
+                <span class="share-bar-url" id="share-url">${window.location.origin}${appPath('/public?token=' + c.share_token)}</span>
                 <button class="btn btn-ghost btn-sm" id="copy-link-btn">Copy</button>
             </div>` : ''}
 
@@ -420,8 +420,8 @@ function coinFormHtml(coin = null) {
         `<option value="${cur}" ${(c.currency || 'USD') === cur ? 'selected' : ''}>${cur}</option>`
     ).join('');
 
-    const obvSrc = c.obverse_image ? `/uploads/${c.obverse_image}` : '';
-    const revSrc = c.reverse_image ? `/uploads/${c.reverse_image}` : '';
+    const obvSrc = c.obverse_image ? uploadUrl(c.obverse_image) : '';
+    const revSrc = c.reverse_image ? uploadUrl(c.reverse_image) : '';
 
     return `
         <form id="coin-form" class="form" novalidate>
@@ -530,7 +530,7 @@ function setupImagePreview(inputId, previewId) {
 
 async function exportCSV(collectionId, collectionName) {
     try {
-        const response = await fetch(`/api/export/csv.php?collection_id=${collectionId}`, {
+        const response = await fetch(apiUrl(`/export/csv.php?collection_id=${collectionId}`), {
             headers: { 'Authorization': `Bearer ${auth.getToken()}` },
         });
 

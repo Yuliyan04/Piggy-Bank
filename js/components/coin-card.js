@@ -1,10 +1,10 @@
 function renderCoinCard(coin) {
     const obverse = coin.obverse_image
-        ? `<img src="/uploads/${coin.obverse_image}" alt="Obverse" loading="lazy">`
+        ? `<img src="${uploadUrl(coin.obverse_image)}" alt="Obverse" loading="lazy">`
         : `<div class="coin-face-placeholder"><i class="fa-regular fa-circle"></i></div>`;
 
     const reverse = coin.reverse_image
-        ? `<img src="/uploads/${coin.reverse_image}" alt="Reverse" loading="lazy">`
+        ? `<img src="${uploadUrl(coin.reverse_image)}" alt="Reverse" loading="lazy">`
         : `<div class="coin-face-placeholder"><i class="fa-solid fa-circle-half-stroke"></i></div>`;
 
     const grade = coin.condition_grade

@@ -5,10 +5,11 @@ function registerRoute(path, handler) {
 }
 
 function navigate(path, replace = false) {
+    const url = appPath(path);
     if (replace) {
-        window.history.replaceState({}, '', path);
+        window.history.replaceState({}, '', url);
     } else {
-        window.history.pushState({}, '', path);
+        window.history.pushState({}, '', url);
     }
     resolve();
 }
@@ -22,7 +23,7 @@ function requireAuth() {
 }
 
 function resolve() {
-    const path = window.location.pathname;
+    const path = stripBase(window.location.pathname);
     const handler = routes[path];
 
     if (handler) {
@@ -48,7 +49,7 @@ document.addEventListener('click', e => {
     if (!link) return;
     e.preventDefault();
     const href = link.getAttribute('href');
-    if (href && href !== window.location.pathname) {
+    if (href && appPath(href) !== window.location.pathname + window.location.search) {
         navigate(href);
     }
 });
