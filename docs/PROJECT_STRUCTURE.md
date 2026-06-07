@@ -47,10 +47,21 @@
 - PHP 8.2 or newer
 
 **Database (both run options need this)**
-1. Open phpMyAdmin at `http://localhost/phpmyadmin`
-2. Create a database named `coin_collector`
-3. Import `db/schema.sql`
-4. Import `db/seed.sql` (loads demo accounts, collections, and coins)
+
+The app only connects to the database - it does not create it. You must run the two
+scripts once before the app will work. `schema.sql` creates the `coin_collector`
+database and all tables; `seed.sql` loads the demo accounts, collections, and coins.
+
+Using the MySQL command line (works without phpMyAdmin):
+```
+mysql -u root < db/schema.sql
+mysql -u root < db/seed.sql
+```
+On XAMPP the client is at `<xampp>/mysql/bin/mysql.exe` if `mysql` is not on your PATH.
+
+Or with phpMyAdmin (`http://localhost/phpmyadmin`): use the Import tab to run
+`db/schema.sql` first, then `db/seed.sql`. No need to create the database by hand -
+`schema.sql` does that.
 
 **Option A - XAMPP subfolder (recommended for the demo)**
 
@@ -88,7 +99,6 @@ All settings live in one file: **`config/app.php`**.
 | Setting | Default | Meaning |
 |---------|---------|---------|
 | `BASE_PATH` | `'auto'` | The URL sub-folder the app runs under. `'auto'` detects it automatically. Set a fixed value like `'/w26/piggybank'` to override, or `''` for the domain root. |
-| `OFFLINE_MODE` | `false` | When `true`, the world map skips the online tile layer (country background) and only draws the coin bubbles, so the app works with no internet. |
 | `JWT_SECRET` | placeholder | Secret used to sign login tokens. Change it to any long random string. |
 | `MAX_IMAGE_SIZE` | 5 MB | Maximum upload size per coin image. |
 
@@ -97,10 +107,10 @@ and emits a small `window.APP_CONFIG` object that the JavaScript reads on load
 (`js/config.js`). Every API call, link, and image URL is built relative to `BASE_PATH`,
 so the same code works at the domain root or in any sub-folder.
 
-**Offline use:** all third-party libraries (Font Awesome, Leaflet) are bundled locally
-under `vendor/`, so nothing is fetched from the internet except the world-map tiles.
-If there is no internet during the demo, set `OFFLINE_MODE` to `true` and the map still
-shows your coins on a plain background.
+**Offline use:** the app works fully without internet. All third-party libraries
+(Font Awesome, Leaflet) are bundled under `vendor/`, and the world map draws country
+borders from a local GeoJSON file (`vendor/geo/countries.geojson`) instead of online
+tiles, so nothing is ever fetched from the internet.
 
 ---
 
@@ -112,7 +122,7 @@ Piggy Bank/
 ├── config.js.php       # Bridges config/app.php settings to the frontend
 ├── css/                # All stylesheets
 ├── js/                 # All client-side JavaScript
-├── vendor/             # Bundled Font Awesome and Leaflet (for offline use)
+├── vendor/             # Bundled Font Awesome, Leaflet, and world-map GeoJSON (offline)
 ├── api/                # PHP REST API endpoints
 ├── config/             # Database connection and app constants
 ├── models/             # PHP model classes for DB queries
@@ -179,7 +189,8 @@ Piggy Bank/
 │
 ├── vendor/                         # Bundled libraries (no internet needed)
 │   ├── fontawesome/                # Icon font CSS and webfonts
-│   └── leaflet/                    # Map library CSS, JS and images
+│   ├── leaflet/                    # Map library CSS, JS and images
+│   └── geo/                        # World country borders (countries.geojson)
 │
 ├── api/
 │   ├── auth/

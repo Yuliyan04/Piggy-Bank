@@ -1,5 +1,4 @@
 const BASE_PATH = (window.APP_CONFIG && window.APP_CONFIG.basePath) || '';
-const OFFLINE_MODE = !!(window.APP_CONFIG && window.APP_CONFIG.offlineMode);
 
 function apiUrl(endpoint) {
     return `${BASE_PATH}/api${endpoint}`;

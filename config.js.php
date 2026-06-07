@@ -11,5 +11,4 @@ if (BASE_PATH === 'auto') {
 
 echo 'window.APP_CONFIG = ' . json_encode([
     'basePath' => $base,
-    'offlineMode' => (bool) OFFLINE_MODE,
 ]) . ';';

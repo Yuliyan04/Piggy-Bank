@@ -21,6 +21,7 @@ let _collections = [];
 let _selectedColId = null;
 let _leafletMap = null;
 let _markerLayer = null;
+let _geoData = null;
 
 registerRoute('/map', async function mapPage() {
     if (!requireAuth()) return;
@@ -95,19 +96,12 @@ function renderMapPage() {
             </p>
         </div>`;
 
-    _leafletMap = L.map('map-container', { zoomControl: true }).setView([20, 10], 2);
-
-    if (!OFFLINE_MODE) {
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; <a href="https://openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
-            subdomains: 'abcd',
-            maxZoom: 19,
-        }).addTo(_leafletMap);
-    } else {
-        document.getElementById('map-container').classList.add('map-offline');
-    }
+    _leafletMap = L.map('map-container', { zoomControl: true, worldCopyJump: true }).setView([20, 10], 2);
+    _leafletMap.createPane('countries');
+    _leafletMap.getPane('countries').style.zIndex = 250;
 
     _markerLayer = L.layerGroup().addTo(_leafletMap);
+    addCountryLayer(_leafletMap);
 
     document.getElementById('btn-personal').addEventListener('click', async () => {
         _mapMode = 'personal';
@@ -123,6 +117,57 @@ function renderMapPage() {
         _selectedColId = parseInt(e.target.value);
         await loadAndDraw();
     });
+}
+
+function largestRingCentroid(geometry) {
+    let polys = [];
+    if (geometry.type === 'Polygon') polys = [geometry.coordinates];
+    else if (geometry.type === 'MultiPolygon') polys = geometry.coordinates;
+    else return null;
+
+    let best = null, bestArea = -1;
+    polys.forEach(poly => {
+        const ring = poly[0];
+        let a = 0, cx = 0, cy = 0;
+        for (let i = 0; i < ring.length - 1; i++) {
+            const [x0, y0] = ring[i];
+            const [x1, y1] = ring[i + 1];
+            const cross = x0 * y1 - x1 * y0;
+            a += cross;
+            cx += (x0 + x1) * cross;
+            cy += (y0 + y1) * cross;
+        }
+        a *= 0.5;
+        if (a !== 0 && Math.abs(a) > bestArea) {
+            bestArea = Math.abs(a);
+            best = [cy / (6 * a), cx / (6 * a)];
+        }
+    });
+    return best;
+}
+
+async function addCountryLayer(map) {
+    try {
+        if (!_geoData) {
+            _geoData = await fetch(appPath('/vendor/geo/countries.geojson')).then(r => r.json());
+        }
+        L.geoJSON(_geoData, {
+            pane: 'countries',
+            style: { color: '#2c3e50', weight: 0.6, fillColor: '#16202c', fillOpacity: 1 },
+            onEachFeature: (feature, layer) => {
+                const name = feature.properties.NAME || feature.properties.ADMIN;
+                const center = largestRingCentroid(feature.geometry);
+                if (name && center) {
+                    L.tooltip({ permanent: true, direction: 'center', className: 'country-label' })
+                        .setLatLng(center)
+                        .setContent(name)
+                        .addTo(map);
+                }
+            },
+        }).addTo(map);
+    } catch (err) {
+        document.getElementById('map-container')?.classList.add('map-no-base');
+    }
 }
 
 async function loadAndDraw() {
