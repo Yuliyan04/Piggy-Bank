@@ -9,4 +9,4 @@ define('UPLOAD_DIR', __DIR__ . '/../uploads/');
 define('UPLOAD_URL_PATH', '/uploads/');
 
 define('ALLOWED_IMAGE_TYPES', ['image/jpeg', 'image/png', 'image/webp']);
-define('MAX_IMAGE_SIZE',  5 * 1024 * 1024);
+define('MAX_IMAGE_SIZE', 5 * 1024 * 1024);
