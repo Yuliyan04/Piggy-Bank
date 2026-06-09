@@ -1,20 +1,23 @@
 <?php
+require_once __DIR__ . '/env.php';
+
 function getDB(): PDO {
     static $pdo = null;
     if ($pdo !== null) return $pdo;
 
-    $host = 'localhost';
-    $dbname = 'coin_collector';
-    $user = 'root';
-    $pass = '';
+    $host = env('DB_HOST', 'localhost');
+    $port = env('DB_PORT', '3306');
+    $dbname = env('DB_NAME', 'coin_collector');
+    $user = env('DB_USER', 'root');
+    $pass = env('DB_PASS', '');
     $charset = 'utf8mb4';
 
-    $dsn = "mysql:host=$host;dbname=$dbname;charset=$charset";
+    $dsn = "mysql:host=$host;port=$port;dbname=$dbname;charset=$charset";
 
     $pdo = new PDO($dsn, $user, $pass, [
-        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES   => false,
+        PDO::ATTR_EMULATE_PREPARES => false,
     ]);
 
     return $pdo;

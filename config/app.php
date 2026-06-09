@@ -1,8 +1,10 @@
 <?php
-define('BASE_PATH', 'auto');
+require_once __DIR__ . '/env.php';
 
-define('JWT_SECRET', 'CHANGE_THIS_TO_A_LONG_RANDOM_SECRET_STRING');
-define('JWT_EXPIRES_IN', 60 * 60 * 24 * 7);
+define('BASE_PATH', env('BASE_PATH', 'auto'));
+
+define('JWT_SECRET', env('JWT_SECRET', 'CHANGE_THIS_TO_A_LONG_RANDOM_SECRET_STRING'));
+define('JWT_EXPIRES_IN', (int) env('JWT_EXPIRES_IN', 60 * 60 * 24 * 7));
 
 define('UPLOAD_DIR', __DIR__ . '/../uploads/');
 define('UPLOAD_URL_PATH', '/uploads/');

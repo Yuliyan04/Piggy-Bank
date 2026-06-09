@@ -25,9 +25,10 @@
 - Passwords hashed with `password_hash()` / `password_verify()`
 
 ### Map
-**Leaflet.js** (loaded via CDN)
-- Interactive world map with CartoDB Dark Matter tiles
+**Leaflet.js** (bundled locally under `vendor/leaflet`)
+- Interactive world map drawn from a local GeoJSON of country borders (`vendor/geo`)
 - Circle markers sized by coin count per country
+- No internet needed - country shapes, labels, and markers are all local
 
 ### Image Storage
 **Local filesystem**
@@ -45,12 +46,21 @@
 **Prerequisites**
 - XAMPP installed with **Apache** and **MySQL / MariaDB** started
 - PHP 8.2 or newer
+- Docker (only for Option C - not needed for the XAMPP run)
 
-**Database (both run options need this)**
+**Database**
 
-The app only connects to the database - it does not create it. You must run the two
-scripts once before the app will work. `schema.sql` creates the `coin_collector`
-database and all tables; `seed.sql` loads the demo accounts, collections, and coins.
+Whether you need to set up the database manually depends on how you run the app:
+
+| Run method | Manual database command? |
+|------------|--------------------------|
+| **XAMPP** (Option A / B) | **Yes** - run the two scripts once before first use. |
+| **Docker** (Option C) | **No** - the database container creates and seeds itself automatically. |
+
+**XAMPP only:** The app connects to the database but does not create it, so you must run
+the two scripts once. `schema.sql` creates the `coin_collector` database and all tables;
+`seed.sql` loads the demo accounts, collections, and coins. You only do this the first
+time - afterwards just start Apache + MySQL and open the app.
 
 Using the MySQL command line (works without phpMyAdmin):
 ```
@@ -62,6 +72,9 @@ On XAMPP the client is at `<xampp>/mysql/bin/mysql.exe` if `mysql` is not on you
 Or with phpMyAdmin (`http://localhost/phpmyadmin`): use the Import tab to run
 `db/schema.sql` first, then `db/seed.sql`. No need to create the database by hand -
 `schema.sql` does that.
+
+**Docker only:** Skip all of the above. The MariaDB container runs `db/schema.sql` and
+`db/seed.sql` by itself on first start (see Option C below), so no command is needed.
 
 **Option A - XAMPP subfolder (recommended for the demo)**
 
@@ -83,6 +96,21 @@ No path configuration is needed - the app detects its own sub-folder automatical
 2. Open your browser at `http://localhost:8000`
 3. To stop the server press **Ctrl + C**
 
+**Option C - Docker (app + database in containers)**
+
+No XAMPP or manual database import needed - the database container creates and seeds
+itself from `db/schema.sql` and `db/seed.sql` on first start.
+
+1. In the project root run:
+   ```
+   docker compose up --build
+   ```
+2. Open your browser at `http://localhost:8080`
+3. To stop press **Ctrl + C** (add `-v` to `docker compose down` to reset the database)
+
+All settings come from the `.env` file. Docker overrides the database host and password
+through `docker-compose.yml`, so the same code runs in XAMPP and in containers unchanged.
+
 **Demo credentials**
 
 | Username | Email | Password |
@@ -94,16 +122,25 @@ No path configuration is needed - the app detects its own sub-folder automatical
 
 ## Configuration
 
-All settings live in one file: **`config/app.php`**.
+All settings live in one file: **`.env`** (copy `.env.example` if it is missing).
+`config/env.php` reads it; `config/app.php` and `config/database.php` use those values.
+A real environment variable always wins over the `.env` file, which is how Docker
+overrides the database connection without changing any code.
 
 | Setting | Default | Meaning |
 |---------|---------|---------|
-| `BASE_PATH` | `'auto'` | The URL sub-folder the app runs under. `'auto'` detects it automatically. Set a fixed value like `'/w26/piggybank'` to override, or `''` for the domain root. |
+| `DB_HOST` | `localhost` | Database host. Docker sets this to `db` (the container name). |
+| `DB_PORT` | `3306` | Database port. |
+| `DB_NAME` | `coin_collector` | Database name. |
+| `DB_USER` | `root` | Database user. |
+| `DB_PASS` | empty | Database password (empty for default XAMPP). |
 | `JWT_SECRET` | placeholder | Secret used to sign login tokens. Change it to any long random string. |
-| `MAX_IMAGE_SIZE` | 5 MB | Maximum upload size per coin image. |
+| `JWT_EXPIRES_IN` | `604800` | Token lifetime in seconds (7 days). |
+| `BASE_PATH` | `auto` | The URL sub-folder the app runs under. `auto` detects it automatically. Set a fixed value like `/w26/piggybank` to override, or leave empty for the domain root. |
+| `DB_ROOT_PASS` | `piggybank_root` | Used only by Docker for the database container root password. |
 
-**How the path setting reaches the frontend:** `config.js.php` reads `config/app.php`
-and emits a small `window.APP_CONFIG` object that the JavaScript reads on load
+**How the path setting reaches the frontend:** `config.js.php` reads the config and
+emits a small `window.APP_CONFIG` object that the JavaScript reads on load
 (`js/config.js`). Every API call, link, and image URL is built relative to `BASE_PATH`,
 so the same code works at the domain root or in any sub-folder.
 
@@ -119,12 +156,16 @@ tiles, so nothing is ever fetched from the internet.
 ```
 Piggy Bank/
 ├── index.html          # SPA shell - loaded once, JS handles routing
-├── config.js.php       # Bridges config/app.php settings to the frontend
+├── config.js.php       # Bridges config settings to the frontend
+├── .env                # All settings in one place (DB, JWT, base path)
+├── .env.example        # Template for .env
+├── Dockerfile          # PHP + Apache image for Option C
+├── docker-compose.yml  # App + MariaDB containers, reads .env
 ├── css/                # All stylesheets
 ├── js/                 # All client-side JavaScript
 ├── vendor/             # Bundled Font Awesome, Leaflet, and world-map GeoJSON (offline)
 ├── api/                # PHP REST API endpoints
-├── config/             # Database connection and app constants
+├── config/             # Settings loader, DB connection, app constants
 ├── models/             # PHP model classes for DB queries
 ├── middleware/         # JWT auth guard
 ├── utils/              # PHP helper classes
@@ -220,8 +261,9 @@ Piggy Bank/
 │       └── global.php              # GET - site-wide public stats
 │
 ├── config/
-│   ├── database.php                # Returns PDO instance
-│   └── app.php                     # JWT_SECRET, UPLOAD_DIR, BASE_URL constants
+│   ├── env.php                     # Reads .env (env var wins over file)
+│   ├── database.php                # Returns PDO instance from .env settings
+│   └── app.php                     # JWT_SECRET, BASE_PATH, UPLOAD_DIR constants
 │
 ├── models/
 │   ├── User.php
